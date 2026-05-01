@@ -258,7 +258,11 @@ Results are saved to `<eval-dir>/metrics/` as CSV and JSON.
 
 This project is licensed under the [Apache License 2.0](LICENSE).
 
-> **Note**: The `alpha_description` package is subject to Reach Robotics' proprietary license. Ensure you have the appropriate license before using it.
+> **Note**: The `alpha_description` package (including mesh files, URDF/xacro descriptions, and configuration files) is proprietary software owned by Reach Robotics and is **not** covered by the Apache 2.0 license of this project. Users must independently obtain the appropriate license from Reach Robotics before downloading or using those materials. The generated derivative files (e.g., converted OBJ meshes) are also subject to the original license terms.
+
+## ⚠️ Disclaimer
+
+This is an **independent research project** and is not affiliated with, endorsed by, or maintained by Reach Robotics. All trademarks and product names mentioned in this project (including but not limited to Alpha5, BlueROV2) are the property of their respective owners. Please refer to the [Alpha repository](https://github.com/Robotic-Decision-Making-Lab/alpha) for software and documentation.
 
 ## 📝 Citation
 
