@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<scenario>
+    <looks>	
+        <look name="stone_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="stone/stone.png"/>
+        <look name="redstone_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="redstone/redstone.png"/>
+        <!-- <look name="tree_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="tree/tree.png"/> -->
+	</looks>
+    
+	<!-- <static name="tree" type="model" physics="submerged">
+		<physical>
+			<mesh filename="cyl/cyl.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="tree/tree.obj" scale="0.001"/>
+	        <origin rpy="1.57 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+	    <material name="Rock"/>
+	    <look name="tree_surface"/>
+	    <world_transform rpy="0.0 0.0 0.0" xyz="4.0 2.0 2.8"/>
+	</static> -->
+    <looks>	
+        <look name="container_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="container/container0.png"/>
+	</looks>	
+	<static name="container" type="model" physics="submerged">
+		<physical>
+			<mesh filename="container/container0.obj" scale="0.6"/>
+			<origin rpy="3.14 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+        <material name="Rock"/>
+        <look name="container_surface"/>
+		<world_transform xyz="$(arg container_position) 3.0" rpy="0.0 0.0 $(arg container_yaw)"/>
+	</static>	
+
+	<static name="stone" type="model" physics="submerged">
+		<physical>
+			<mesh filename="stone/stone.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="stone/stone.obj" scale="7"/>
+	        <origin rpy="-1.57 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+        <material name="Rock"/>
+        <look name="stone_surface"/>
+		<world_transform xyz="$(arg stone_position) 3.0" rpy="0.0 0.0 $(arg stone_yaw)"/>
+	</static>
+
+	<static name="redstone" type="model" physics="submerged">
+		<physical>
+			<mesh filename="redstone/redstone.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="redstone/redstone.obj" scale="35"/>
+	        <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+        <material name="Rock"/>
+        <look name="redstone_surface"/>
+		<world_transform xyz="$(arg redstone_position) 3.0" rpy="0.0 0.0 $(arg redstone_yaw)"/>
+	</static>
+
+</scenario>

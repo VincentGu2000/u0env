@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<scenario>
+    <looks>
+        <look name="ship_surface" gray="1.0" roughness="0.4" metalness="0.5" texture="ship/Textures/0_Hull_albedo_Mat_BaseColor.png"/>
+	</looks>
+
+    <static name="Ship" type="model">
+		<physical>
+			<mesh filename="ship/Mesh/ship.obj" scale="$(arg scale)"/>
+			<origin rpy="3.14 0.0 1.57" xyz="0.0 0.0 0.0"/>
+		</physical>
+		<material name="Rock"/>
+		<look name="ship_surface"/>
+		<world_transform xyz="$(arg position)" rpy="$(arg orientation)"/>
+	</static>
+</scenario>
+    

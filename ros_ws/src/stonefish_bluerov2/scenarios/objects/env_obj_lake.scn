@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<scenario>
+    <looks>	
+        <look name="stone_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="grassstone/stone.png"/>
+        <look name="grass_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="grassstone/grass.png"/>
+        <!-- <look name="tree_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="tree/tree.png"/> -->
+	</looks>
+
+	<static name="stone" type="model" physics="submerged">
+		<physical>
+			<mesh filename="grassstone/stone.obj" scale="1.0"/>
+			<origin rpy="3.14 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+        <material name="Rock"/>
+        <look name="stone_surface"/>
+		<world_transform xyz="$(arg stone_position) 1.1" rpy="0.0 0.0 $(arg stone_yaw)"/>
+	</static>
+
+	<static name="grass" type="model" physics="submerged">
+		<physical>
+			<mesh filename="grassstone/grass.obj" scale="1.0"/>
+			<origin rpy="3.14 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+        <material name="Rock"/>
+        <look name="grass_surface"/>
+		<world_transform xyz="$(arg grass_position) 1.1" rpy="0.0 0.0 $(arg grass_yaw)"/>
+	</static>
+
+</scenario>

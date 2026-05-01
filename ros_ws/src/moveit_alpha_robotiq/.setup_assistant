@@ -1,0 +1,11 @@
+moveit_setup_assistant_config:
+  URDF:
+    package: description_alpha
+    relative_path: urdf/alpha_robotiq_hand-e.urdf
+    xacro_args: ""
+  SRDF:
+    relative_path: config/alpha.srdf
+  CONFIG:
+    author_name: Vincent_Gu
+    author_email: todo@todo.todo
+    generated_timestamp: 1756455926

@@ -1,0 +1,12 @@
+[submodule "Stonefish"]
+	path = Stonefish
+	url = https://github.com/patrykcieslak/stonefish/
+	branch = v1.5
+[submodule "ros_ws/src/stonefish_ros"]
+	path = ros_ws/src/stonefish_ros
+	url = https://github.com/VincentGu2000/stonefish_ros.git
+	branch = v1.4-fixed
+[submodule "tools/lerobot"]
+	path = tools/lerobot
+	url = https://github.com/huggingface/lerobot.git
+	branch = user/michel-aractingi/defualt_viz_v2.1

@@ -1,0 +1,841 @@
+<?xml version="1.0"?>
+<scenario>
+	<looks>
+		<look name="br2" gray="1.0" roughness="0.4" metalness="0.5" texture="bluerov2/br2.png"/>
+		<look name="blue" rgb="0.0 0.5 1.0" roughness="0.3"/>
+
+		<look name="manipulator" rgb="0.05 0.05 0.05" roughness="1.0" metalness="0.9"/>
+	</looks>
+
+	<robot name="$(arg vehicle_name)" fixed="false" self_collisions="false">
+		<base_link name="base_link" type="compound" physics="submerged">
+			<external_part name="HullBottom" type="model" physics="submerged" buoyant="false">
+				<physical>
+					<mesh filename="bluerov2/bluerov2_phy.obj" scale="1"/>
+					<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+					<thickness value="0.005"/>
+				</physical>
+				<visual>
+					<mesh filename="bluerov2/bluerov2.obj" scale="1"/>
+					<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+				</visual>
+				<material name="Fiberglass"/>
+				<look name="br2"/>
+				<compound_transform rpy="0 0.0 0.0" xyz="-0.0 0.0 0.0"/>
+			</external_part>
+
+			<external_part name="HeavyFit" type="model" physics="submerged" buoyant="false">
+				<physical>
+					<mesh filename="bluerov2/bluerov2_ring.obj" scale="1"/>
+					<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.03"/>
+					<thickness value="0.005"/>
+				</physical>
+				<visual>
+					<mesh filename="bluerov2/bluerov2_wings.obj" scale="1"/>
+					<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+				</visual>
+				<material name="Fiberglass"/>
+				<look name="black"/>
+				<compound_transform rpy="0 0.0 0.0" xyz="-0.0 0.0 0.0"/>
+			</external_part>
+
+			<internal_part name="BackLeft" type="box" physics="submerged" buoyant="true">
+				<dimensions xyz="0.2 0.15 0.091"/>
+				<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+				<material name="Neutral"/>
+				<look name="None"/>
+				<mass value="0.025"/>
+				<compound_transform rpy="0.0 0.0 0.0" xyz="-0.1 -0.1 0.0"/>
+			</internal_part>
+
+			<internal_part name="BackRight" type="box" physics="submerged" buoyant="true">
+				<dimensions xyz="0.2 0.15 0.091"/>
+				<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+				<material name="Neutral"/>
+				<look name="None"/>
+				<mass value="0.025"/>
+				<compound_transform rpy="0.0 0.0 0.0" xyz="-0.1 0.1 0.0"/>
+			</internal_part>
+
+			<internal_part name="FrontLeft" type="box" physics="submerged" buoyant="true">
+				<dimensions xyz="0.2 0.15 0.091"/>
+				<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+				<material name="Neutral"/>
+				<look name="None"/>
+				<mass value="0.025"/>
+				<compound_transform rpy="0.0 0.0 0.0" xyz="0.09 -0.1 0.0"/>
+			</internal_part>
+
+			<internal_part name="FrontRight" type="box" physics="submerged" buoyant="true">
+				<dimensions xyz="0.2 0.15 0.091"/>
+				<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+				<material name="Neutral"/>
+				<look name="None"/>
+				<mass value="0.025"/>
+				<compound_transform rpy="0.0 0.0 0.0" xyz="0.09 0.1 0.0"/>
+			</internal_part>
+
+			<!-- <internal_part name="TopLeft" type="cylinder" physics="submerged" buoyant="true">
+				<dimensions radius="0.04" height="0.32"/>
+				<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+				<material name="Neutral"/>
+				<mass value="0.1"/>
+				<look name="manipulator"/>
+				<compound_transform rpy="0.0 1.571 0.0" xyz="-0.005 -0.1 0.0"/>
+			</internal_part>  -->
+
+			<!-- <internal_part name="TopRight" type="cylinder" physics="submerged" buoyant="true">
+				<dimensions radius="0.04" height="0.32"/>
+				<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+				<material name="Neutral"/>
+				<mass value="0.1"/>
+				<look name="manipulator"/>
+				<compound_transform rpy="0.0 1.571 0.0" xyz="-0.005 0.1 0.0"/>
+			</internal_part>  -->
+
+			<!-- <internal_part name="BuoyLeft" type="sphere" physics="submerged" buoyant="true">
+				<dimensions radius="0.075"/>
+				<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+				<material name="Neutral"/>
+				<look name="Blue"/>
+				<mass value=".05"/>
+				<compound_transform rpy="0.0 0.0 0.0" xyz="-0.005 -0.075 0.0"/>
+			</internal_part> -->
+
+			<!-- <internal_part name="BuoyRight" type="sphere" physics="submerged" buoyant="true">
+				<dimensions radius="0.075"/>
+				<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+				<material name="Neutral"/>
+				<look name="Blue"/>
+				<mass value=".05"/>
+				<compound_transform rpy="0.0 0.0 0.0" xyz="-0.005 0.075 0.0"/>
+			</internal_part> -->
+
+			<!-- 为机械臂增加的配轻 -->
+			<internal_part name="BuoyCorner" type="sphere" physics="submerged" buoyant="true">
+				<dimensions radius="0.075"/>
+				<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+				<material name="Neutral"/>
+				<look name="Blue"/>
+				<mass value="0.25"/>
+				<compound_transform rpy="0.0 0.0 0.0" xyz="0.2 -0.085 0.0"/>
+			</internal_part>
+
+			<internal_part name="WeightCenter" type="sphere" physics="submerged" buoyant="false">
+				<dimensions radius="0.01"/>
+				<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+				<material name="Steel"/>
+				<look name="black"/>
+				<mass value="2.245"/>
+				<compound_transform rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.1"/>
+			</internal_part>
+
+			<internal_part name="WeightLeft" type="sphere" physics="submerged" buoyant="false">
+				<dimensions radius="0.01"/>
+				<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+				<material name="Steel"/>
+				<look name="black"/>
+				<mass value="1"/>
+				<compound_transform rpy="0.0 0.0 0.0" xyz="0.0 -0.075 0.1"/>
+			</internal_part>
+
+			<internal_part name="WeightRight" type="sphere" physics="submerged" buoyant="false">
+				<dimensions radius="0.01"/>
+				<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+				<material name="Steel"/>
+				<look name="black"/>
+				<mass value="1"/>
+				<compound_transform rpy="0.0 0.0 0.0" xyz="0.0 0.075 0.1"/>
+			</internal_part>
+		</base_link>
+		
+		<!-- Thruster 1 -->
+		<actuator name="FrontRight" type="thruster">
+			<link name="base_link"/>
+			<origin xyz="0.1355 0.1 0.0725" rpy="0 0 -0.7853981634"/>
+			<specs max_setpoint="376.8" inverted_setpoint="true" normalized_setpoint="true"/>
+		  	<rotor_dynamics type="zero_order"/>
+			<thrust_model type="fluid_dynamics">
+				<thrust_coeff forward="0.167" reverse="0.167"/>
+				<torque_coeff value="0.016"/>
+			</thrust_model>
+			<propeller diameter="0.076" right="true">
+				<mesh filename="bluerov2/ccw.obj" scale="1.0"/>
+				<material name="Neutral"/>
+				<look name="blue"/>
+			</propeller>
+		</actuator>
+
+		<!-- Thruster 2 -->
+		<actuator name="FrontLeft" type="thruster">
+			<link name="base_link"/>
+			<origin xyz="0.1355 -0.1 0.0725" rpy="0 0 0.7853981634"/>
+			<specs max_setpoint="376.8" inverted_setpoint="true" normalized_setpoint="true"/>
+		  	<rotor_dynamics type="zero_order"/>
+			<thrust_model type="fluid_dynamics">
+				<thrust_coeff forward="0.167" reverse="0.167"/>
+				<torque_coeff value="0.016"/>
+			</thrust_model>
+			<propeller diameter="0.076" right="true">
+				<mesh filename="bluerov2/ccw.obj" scale="1.0"/>
+				<material name="Neutral"/>
+				<look name="blue"/>
+			</propeller>
+		</actuator>
+
+		<!-- Thruster 3 -->
+		<actuator name="BackRight" type="thruster">
+			<link name="base_link"/>
+			<origin xyz="-0.1475 0.1 0.0725" rpy="0 0 -2.3561944902"/>
+			<specs max_setpoint="376.8" inverted_setpoint="false" normalized_setpoint="true"/>
+		  	<rotor_dynamics type="zero_order"/>
+			<thrust_model type="fluid_dynamics">
+				<thrust_coeff forward="0.167" reverse="0.167"/>
+				<torque_coeff value="0.016"/>
+			</thrust_model>
+			<propeller diameter="0.076" right="false">
+				<mesh filename="bluerov2/cw.obj" scale="1.0"/>
+				<material name="Neutral"/>
+				<look name="blue"/>
+			</propeller>
+		</actuator>
+
+		<!-- Thruster 4 -->
+		<actuator name="BackLeft" type="thruster">
+			<link name="base_link"/>
+			<origin xyz="-0.1475 -0.1 0.0725" rpy="0 0 2.3561944902"/>
+			<specs max_setpoint="376.8" inverted_setpoint="false" normalized_setpoint="true"/>
+		  	<rotor_dynamics type="zero_order"/>
+			<thrust_model type="fluid_dynamics">
+				<thrust_coeff forward="0.167" reverse="0.167"/>
+				<torque_coeff value="0.016"/>
+			</thrust_model>
+			<propeller diameter="0.076" right="false">
+				<mesh filename="bluerov2/cw.obj" scale="1.0"/>
+				<material name="Neutral"/>
+				<look name="blue"/>
+			</propeller>
+		</actuator>
+
+		<!-- Thruster 5 -->
+		<actuator name="DiveFrontRight" type="thruster">
+			<link name="base_link"/>
+			<origin xyz="0.12 0.218 0.0" rpy="0 -1.5707963268 0"/>
+			<specs max_setpoint="376.8" inverted_setpoint="false" normalized_setpoint="true"/>
+		  	<rotor_dynamics type="zero_order"/>
+			<thrust_model type="fluid_dynamics">
+				<thrust_coeff forward="0.167" reverse="0.167"/>
+				<torque_coeff value="0.016"/>
+			</thrust_model>
+			<propeller diameter="0.076" right="true">
+				<mesh filename="bluerov2/cw.obj" scale="1.0"/>
+				<material name="Neutral"/>
+				<look name="blue"/>
+			</propeller>
+		</actuator>
+
+		<!-- Thruster 6 -->
+		<actuator name="DiveFrontLeft" type="thruster">
+			<link name="base_link"/>
+			<origin xyz="0.12 -0.218 0.0" rpy="0 -1.5707963268 0"/>
+			<specs max_setpoint="376.8" inverted_setpoint="true" normalized_setpoint="true"/>
+		  	<rotor_dynamics type="zero_order"/>
+			<thrust_model type="fluid_dynamics">
+				<thrust_coeff forward="0.167" reverse="0.167"/>
+				<torque_coeff value="0.016"/>
+			</thrust_model>
+			<propeller diameter="0.076" right="false">
+				<mesh filename="bluerov2/ccw.obj" scale="1.0"/>
+				<material name="Neutral"/>
+				<look name="blue"/>
+			</propeller>
+		</actuator>
+		
+		<!-- Thruster 7 -->
+		<actuator name="DiveBackRight" type="thruster">
+			<link name="base_link"/>
+			<origin xyz="-0.12 0.218 0.0" rpy="0 -1.5707963268 0"/>
+			<specs max_setpoint="376.8" inverted_setpoint="true" normalized_setpoint="true"/>
+		  	<rotor_dynamics type="zero_order"/>
+			<thrust_model type="fluid_dynamics">
+				<thrust_coeff forward="0.167" reverse="0.167"/>
+				<torque_coeff value="0.016"/>
+			</thrust_model>
+			<propeller diameter="0.076" right="false">
+				<mesh filename="bluerov2/ccw.obj" scale="1.0"/>
+				<material name="Neutral"/>
+				<look name="blue"/>
+			</propeller>
+		</actuator>
+
+		<!-- Thruster 8 -->
+		<actuator name="DiveBackLeft" type="thruster">
+			<link name="base_link"/>
+			<origin xyz="-0.12 -0.218 0.0" rpy="0 -1.5707963268 0"/>
+			<specs max_setpoint="376.8" inverted_setpoint="false" normalized_setpoint="true"/>
+		  	<rotor_dynamics type="zero_order"/>
+			<thrust_model type="fluid_dynamics">
+				<thrust_coeff forward="0.167" reverse="0.167"/>
+				<torque_coeff value="0.016"/>
+			</thrust_model>
+			<propeller diameter="0.076" right="true">
+				<mesh filename="bluerov2/cw.obj" scale="1.0"/>
+				<material name="Neutral"/>
+				<look name="blue"/>
+			</propeller>
+		</actuator>
+
+		<sensor name="odometry" type="odometry" rate="100.0">
+			<!-- <noise position="0.05" velocity="0.01" angle="0.1" angular_velocity="0.05"/> -->
+			<link name="base_link"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+			<ros_publisher topic="/$(arg vehicle_name)/odometry"/>
+		</sensor>
+
+		<sensor name="INS" rate="100.0" type="ins">
+			<output_frame rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+			<noise angular_velocity="0.00001745" linear_acceleration="0.00005"/>
+			<external_sensors dvl="dvl" gps="gps" pressure="pressure"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+			<link name="base_link"/>
+			<ros_publisher topic="/$(arg vehicle_name)/INS"/>
+		</sensor>
+
+		<sensor name="pressure" type="pressure" rate="20.0">
+			<link name="base_link"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+			<noise pressure="5.0"/>
+			<ros_publisher topic="/$(arg vehicle_name)/pressure"/>
+		</sensor>
+
+		<sensor name="imu_filter" type="imu" rate="20.0">
+			<link name="base_link"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+			<noise angle="0.000001745" angular_velocity="0.00001745"/>
+			<ros_publisher topic="/$(arg vehicle_name)/imu"/>
+		</sensor>
+
+		<!-- <sensor name="gps" type="gps" rate="1.0">
+			<link name="base_link"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 -0.15"/>
+			<noise ned_position="0.5"/>
+			<ros_publisher topic="/$(arg vehicle_name)/gps"/>
+		</sensor> -->
+
+		<sensor name="dvl" type="dvl" rate="5.0">
+			<link name="base_link"/>
+			<origin rpy="3.1416 0.0 0.0" xyz="0.0 0.0 0.0"/>
+			<specs beam_angle="30.0"/>
+			<range velocity="9.0 9.0 9.0" altitude_min="0.2" altitude_max="100.0"/>
+			<noise velocity="0.0015" altitude="0.001"/>
+			<ros_publisher topic="/$(arg vehicle_name)/dvl_sim" 
+						   altitude_topic="/$(arg vehicle_name)/altitude"/>
+		</sensor>
+
+		<!-- <sensor name="camera_front" type="camera" rate="10.0">
+			<link name="base_link"/>
+			<origin rpy="1.2 0.0 1.571" xyz="0.3 0.0 0.0"/>
+			<specs resolution_x="800" resolution_y="600" horizontal_fov="55.0"/>
+			<ros_publisher topic="/$(arg vehicle_name)/camera"/>
+		</sensor> -->
+
+		<!-- <sensor name="camera_left" type="camera" rate="10.0">
+			<link name="base_link"/>
+			<origin rpy="1.571 0.0 1.571" xyz="0.3 -0.2 0.0"/>
+			<specs resolution_x="800" resolution_y="600" horizontal_fov="55.0"/>
+			<ros_publisher topic="/bluerov2/camera_left"/>
+		</sensor>
+
+		<sensor name="camera_right" type="camera" rate="10.0">
+			<link name="base_link"/>
+			<origin rpy="1.571 0.0 1.571" xyz="0.3 0.2 0.0"/>
+			<specs resolution_x="800" resolution_y="600" horizontal_fov="55.0"/>
+			<ros_publisher topic="/bluerov2/camera_right"/>
+		</sensor> -->
+
+		<sensor name="camera_left" rate="30.0" type="camera">
+			<specs resolution_x="640" resolution_y="480" horizontal_fov="100.0"/>
+			<origin xyz="0.16 -0.15 0.2" rpy="1.2 0.0 2.0"/>
+			<link name="base_link"/>
+			<ros_publisher topic="/$(arg vehicle_name)/left"/>
+		</sensor>
+		<sensor name="camera_right" rate="30.0" type="camera">
+			<specs resolution_x="640" resolution_y="480" horizontal_fov="100.0" baseline="-60.5"/>
+			<!-- <specs resolution_x="1000" resolution_y="800" horizontal_fov="60.0" baseline="-126.0"/> -->
+			<origin xyz="0.16 0.0 0.15" rpy="1.2 0.0 1.571"/>
+			<link name="base_link"/>
+			<ros_publisher topic="/$(arg vehicle_name)/right"/>
+		</sensor>
+
+		<light name="Spot_left">
+			<specs radius="0.015" cone_angle="60.0" illuminance="500000.0"/>
+			<color temperature="5600.0"/>
+			<origin xyz="0.18 -0.142 0.09" rpy="0.8 0.22 1.571"/>
+			<link name="base_link"/>
+		</light>
+
+		<light name="Spot_right">
+			<specs radius="0.015" cone_angle="60.0" illuminance="500000.0"/>
+			<color temperature="5600.0"/>
+			<origin xyz="0.18 0.142 0.09" rpy="0.8 -0.3 1.571"/>
+			<link name="base_link"/>
+		</light>
+
+		<!-- <sensor name="Dcam" rate="5.0" type="depthcamera">
+			<specs resolution_x="640" resolution_y="480" horizontal_fov="60.0" depth_min="0.2" depth_max="10.0"/>
+			<noise depth="0.02"/>
+			<origin xyz="0.16 0.0 0.15" rpy="1.571 0.0 1.571"/>
+			<link name="base_link"/>
+			<ros_publisher topic="/$(arg vehicle_name)/dcam"/>
+		</sensor>
+
+		<sensor name="multibeam" rate="10.0" type="multibeam">
+			<specs fov="90.0" steps="128"/>
+			<range distance_min="0.25" distance_max="50.0"/>
+			<noise distance="0.1"/>
+			<history samples="1"/>
+			<origin xyz="0.2 0.0 0.2" rpy="0.0 -0.0 0.0"/>
+			<link name="base_link"/>
+			<ros_publisher topic="/$(arg vehicle_name)/multibeam"/>
+		</sensor>
+
+		<sensor name="fls" type="fls">
+			<specs beams="256" bins="120" horizontal_fov="90.0" vertical_fov="30.0"/>
+			<settings range_min="0.5" range_max="15.0" gain="1.1"/>
+			<noise multiplicative="0.02" additive="0.05"/>
+			<display colormap="hot"/>
+			<origin xyz="0.0 0.0 0.3" rpy="1.047 0.0 1.571"/>
+			<link name="base_link"/>
+			<ros_publisher topic="/$(arg vehicle_name)/fls"/>
+		</sensor> -->
+
+		<!-- <sensor name="SSS" type="sss">
+			<specs bins="500" lines="400" horizontal_beam_width="1.0" vertical_beam_width="50.0" vertical_tilt="30.0"/>
+			<settings range_min="1.0" range_max="100.0" gain="1.2"/>
+			<noise multiplicative="0.02" additive="0.04"/>
+			<display colormap="hot"/>
+			<origin xyz="0.0 0.0 0.3" rpy="0.0 0.0 1.571"/>
+			<link name="base_link"/>
+			<ros_publisher topic="/$(arg vehicle_name)/sidescan"/>
+		</sensor> -->
+
+		<!-- Bluerov 6 thrusters XY  -->
+		<!-- <origin xyz="0.1355 -0.1 -0.0725" rpy="0 0 0.7853981634"/>
+		<origin xyz="0.1355 0.1 -0.0725" rpy="0 0 -0.7853981634"/>
+		<origin xyz="-0.1475 -0.1 -0.0725" rpy="0 0 2.3561944902"/>
+		<origin xyz="-0.1475 0.1 -0.0725" rpy="0 0 -2.3561944902"/> -->
+
+		<!-- Bluerov 6 thrusters Z -->
+		<!-- <origin xyz="0.0025 -0.1105 -0.005" rpy="0 -1.5707963268 0"/>
+		<origin xyz="0.0025 0.1105 -0.005" rpy="0 -1.5707963268 0"/> -->
+
+
+		<!-- Manipulator Arm -->
+		<!-- base_link -->
+		<link name="ArmBaseLink" type="box" physics="surface">
+			<dimensions xyz="0.001 0.001 0.001"/>
+			<origin xyz="0 0 0" rpy="0 0 0"/>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.0001"/>
+			<inertia xyz="0.0001 0.0001 0.0001"/>
+		</link>
+
+		<!-- m3_inline_link -->
+		<link name="m3_inline_link" type="model" physics="surface">
+			<physical>
+				<mesh filename="alpha5/M3-INLINE.obj" scale="1.0"/>
+				<thickness value="0.005"/>
+				<origin xyz="0 0 0" rpy="0 0 0"/>
+			</physical>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.341"/>
+			<inertia xyz="0.0000682 0.000673 0.000673"/>
+		</link>
+
+		<!-- m2_1_1_link -->
+		<link name="m2_1_1_link" type="model" physics="surface">
+			<physical>
+				<mesh filename="alpha5/M2-1-1.obj" scale="1.0"/>
+				<thickness value="0.005"/>
+				<origin xyz="0 0 0" rpy="0 0 0"/>
+			</physical>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.194"/>
+			<inertia xyz="0.000037 0.000037 0.0000388"/>
+		</link>
+
+		<!-- m2_joint_link -->
+		<link name="m2_joint_link" type="model" physics="surface">
+			<physical>
+				<mesh filename="alpha5/M2.obj" scale="1.0"/>
+				<thickness value="0.005"/>
+				<origin xyz="0 0 0" rpy="0 0 0"/>
+			</physical>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.429"/>
+			<inertia xyz="0.0008907 0.0008907 0.0000858"/>
+		</link>
+
+		<!-- m2_1_2_link -->
+		<link name="m2_1_2_link" type="model" physics="surface">
+			<physical>
+				<mesh filename="alpha5/M2-1-3.obj" scale="1.0"/>
+				<thickness value="0.005"/>
+				<origin xyz="0 0 0" rpy="0 0 0"/>
+			</physical>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.115"/>
+			<inertia xyz="0.0000219 0.0000219 0.000023"/>
+		</link>
+
+		<!-- m1_link -->
+		<link name="m1_link" type="model" physics="surface">
+			<physical>
+				<mesh filename="alpha5/RS1-100-101-123.obj" scale="1.0"/>
+				<thickness value="0.005"/>
+				<origin xyz="0 0 0" rpy="0 -1.5707 0"/>
+			</physical>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.200"/>
+			<inertia xyz="0.0001867 0.0001867 0.00004"/>
+		</link>
+
+		<!-- ee_base_link -->
+		<link name="ee_base_link" type="box" physics="surface">
+			<dimensions xyz="0.001 0.001 0.001"/>
+			<origin xyz="0 0 0" rpy="0 0 0"/>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.0001"/>
+			<inertia xyz="0.0001 0.0001 0.0001"/>
+		</link>
+
+		<!-- push_rod -->
+		<link name="push_rod" type="box" physics="surface">
+			<dimensions xyz="0.001 0.001 0.001"/>
+			<origin xyz="0 0 0" rpy="0 0 0"/>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.0001"/>
+			<inertia xyz="0.0001 0.0001 0.0001"/>
+		</link>
+
+		<!-- Joints -->
+		<joint name="base_link_joint" type="fixed">
+			<parent name="ArmBaseLink"/>
+			<child name="m3_inline_link"/>
+			<origin xyz="0 0 0" rpy="0 0 0"/>
+		</joint>
+
+		<joint name="axis_e" type="revolute">
+			<parent name="m3_inline_link"/>
+			<child name="m2_1_1_link"/>
+			<origin xyz="0 0 0.014" rpy="0 0 0"/>
+			<axis xyz="0 0 1"/>
+			<limit lower="0.0" upper="6.10" velocity="0.5"/>
+		</joint>
+
+		<joint name="axis_d" type="revolute">
+			<parent name="m2_1_1_link"/>
+			<child name="m2_joint_link"/>
+			<origin xyz="-0.02 0 0.033" rpy="0 1.5746 0"/>
+			<axis xyz="0 1 0"/>
+			<limit lower="0.0" upper="3.49" velocity="0.5"/>
+		</joint>
+
+		<joint name="axis_c" type="revolute">
+			<parent name="m2_joint_link"/>
+			<child name="m2_1_2_link"/>
+			<origin xyz="-0.04 0 -0.1453" rpy="0 0 3.14159"/>
+			<axis xyz="0 1 0"/>
+			<limit lower="0.0" upper="3.22" velocity="0.5"/>
+		</joint>
+
+		<joint name="axis_b" type="revolute">
+			<parent name="m2_1_2_link"/>
+			<child name="m1_link"/>
+			<origin xyz="0.02 0 0.033" rpy="0 0 2.09439"/>
+			<axis xyz="0 0 -1"/>
+			<limit lower="0.0" upper="3.22" velocity="0.5"/>
+		</joint>
+
+		<joint name="ee_joint" type="fixed">
+			<parent name="m1_link"/>
+			<child name="ee_base_link"/>
+			<origin xyz="0 0 0.09975" rpy="0 0 0"/>
+		</joint>
+
+		<!-- 本来应该是type="prismatic"，但这种类型下传感器测不出关节位置，所以改为revolute -->
+		<joint name="axis_a" type="revolute">
+			<parent name="ee_base_link"/>
+			<child name="push_rod"/>
+			<origin xyz="0 0 0.009" rpy="0 0 0"/>
+			<axis xyz="0 0 1"/>
+			<limit lower="0.0" upper="0.015" velocity="10.0"/>
+		</joint>
+
+        <!-- Actuators (Servos) -->
+		<actuator name="servo_e" type="servo">
+			<controller position_gain="1.0" velocity_gain="1.0" max_torque="9.0" max_velocity="0.5"/>
+			<joint name="axis_e"/>
+		</actuator>
+
+		<actuator name="servo_d" type="servo">
+			<controller position_gain="1.0" velocity_gain="1.0" max_torque="9.0" max_velocity="0.5"/>
+			<joint name="axis_d"/>
+		</actuator>
+
+		<actuator name="servo_c" type="servo">
+			<controller position_gain="1.0" velocity_gain="1.0" max_torque="9.0" max_velocity="0.5"/>
+			<joint name="axis_c"/>
+		</actuator>
+
+		<actuator name="servo_b" type="servo">
+			<controller position_gain="1.0" velocity_gain="1.0" max_torque="9.0" max_velocity="0.5"/>
+			<joint name="axis_b"/>
+		</actuator>
+
+		<actuator name="servo_a" type="servo">
+			<controller position_gain="1.0" velocity_gain="1.0" max_torque="10.0" max_velocity="0.18"/>
+			<joint name="axis_a"/>
+		</actuator>
+
+		<!-- Sensors -->
+		<sensor name="encoder_e" rate="100.0" type="encoder">
+			<history samples="100"/>
+			<joint name="axis_e"/>
+			<ros_publisher topic="/$(arg vehicle_name)/alpha5/axis_e"/>
+		</sensor>
+
+		<sensor name="encoder_d" rate="100.0" type="encoder">
+			<history samples="100"/>
+			<joint name="axis_d"/>
+			<ros_publisher topic="/$(arg vehicle_name)/alpha5/axis_d"/>
+		</sensor>
+
+		<sensor name="encoder_c" rate="100.0" type="encoder">
+			<history samples="100"/>
+			<joint name="axis_c"/>
+			<ros_publisher topic="/$(arg vehicle_name)/alpha5/axis_c"/>
+		</sensor>
+
+		<sensor name="encoder_b" rate="100.0" type="encoder">
+			<history samples="100"/>
+			<joint name="axis_b"/>
+			<ros_publisher topic="/$(arg vehicle_name)/alpha5/axis_b"/>
+		</sensor>
+
+		<sensor name="encoder_a" rate="100.0" type="encoder">
+			<history samples="100"/>
+			<joint name="axis_a"/>
+			<ros_publisher topic="/$(arg vehicle_name)/alpha5/axis_a"/>
+		</sensor>
+
+		<!-- Manipulator End_effectors -->
+		<!-- 夹爪基础底座 -->
+		<link name="EEBaseLink" type="model" physics="surface">
+			<visual>
+				<mesh filename="alpha5/robotiq/hand-e.obj" scale="0.5"/>
+				<origin xyz="0 0 0" rpy="-1.57 0 0"/>
+			</visual>
+			<physical>
+				<mesh filename="alpha5/robotiq/hand-e-cylinder.obj" scale="1.0"/>
+				<origin xyz="0 0 0.025" rpy="-1.57 0 0"/>
+			</physical>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.10798375"/>
+			<inertia xyz="3.179875e-05 3.212628125e-05 1.53065625e-05"/>
+		</link>
+		<!-- <link name="EEBaseLink" type="cylinder" physics="surface">
+			<dimensions radius="0.02" height="0.05"/>
+			<origin xyz="0 0 0.025" rpy="0 0 0"/>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.10798375"/>
+			<inertia xyz="3.179875e-05 3.212628125e-05 1.53065625e-05"/>
+		</link> -->
+
+		<!-- 左钳指 RS1-130 -->
+		<link name="rs1_130_link" type="model" physics="surface">
+			<visual>
+				<mesh filename="alpha5/robotiq/finger_1-main.obj" scale="0.5"/>
+				<origin xyz="0 0 0" rpy="-1.57 0 0"/>
+			</visual>
+			<physical>
+				<mesh filename="alpha5/robotiq/finger_1-box.obj" scale="0.5"/>
+				<origin xyz="0.015 0 0.015" rpy="1.57 -0.1 0"/>
+			</physical>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.004755"/>
+			<inertia xyz="4.2396875e-07 4.9325e-07 2.336875e-07"/>
+		</link>
+		<!-- <link name="rs1_130_link" type="cylinder" physics="surface">
+			<dimensions radius="0.004" height="0.03"/>
+			<origin xyz="0.0145 0 0.015" rpy="0 0 0"/>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.004755"/>
+			<inertia xyz="4.2396875e-07 4.9325e-07 2.336875e-07"/>
+		</link> -->
+		<!-- <link name="rs1_130_link" type="box" physics="surface">
+			<dimensions xyz="0.004 0.04 0.03"/>
+			<origin xyz="0.015 0 0.015" rpy="0 -0.1 0"/>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.004755"/>
+			<inertia xyz="4.2396875e-07 4.9325e-07 2.336875e-07"/>
+		</link> -->
+
+		<!-- 右钳指 RS1-139 -->
+		<link name="rs1_139_link" type="model" physics="surface">
+			<visual>
+				<mesh filename="alpha5/robotiq/finger_2-main.obj" scale="0.5"/>
+				<origin xyz="0 0 0" rpy="-1.57 0 0"/>
+			</visual>
+			<physical>
+				<mesh filename="alpha5/robotiq/finger_2-box.obj" scale="0.5"/>
+				<origin xyz="-0.015 0 0.015" rpy="1.57 0.1 0"/>
+			</physical>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.004755"/>
+			<inertia xyz="4.2396875e-07 4.9325e-07 2.336875e-07"/>
+		</link>
+		<!-- <link name="rs1_139_link" type="cylinder" physics="surface">
+			<dimensions radius="0.004" height="0.03"/>
+			<origin xyz="-0.0145 0 0.015" rpy="0 0 0"/>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.004755"/>
+			<inertia xyz="4.2396875e-07 4.9325e-07 2.336875e-07"/>
+		</link> -->
+		<!-- <link name="rs1_139_link" type="box" physics="surface">
+			<dimensions xyz="0.004 0.04 0.03"/>
+			<origin xyz="-0.015 0 0.015" rpy="0 0.1 0"/>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.004755"/>
+			<inertia xyz="4.2396875e-07 4.9325e-07 2.336875e-07"/>
+		</link> -->
+
+		<!-- 工具末端 -->
+		<!-- <link name="tool" type="box" physics="surface">
+			<dimensions xyz="0.001 0.001 0.001"/>
+			<origin xyz="0 0 0" rpy="0 0 0"/>
+			<material name="Steel"/>
+			<look name="manipulator"/>
+			<mass value="0.0001"/>
+			<inertia xyz="0.0001 0.0001 0.0001"/>
+		</link> -->
+
+		<!-- Joints -->
+		<joint name="rs1_130_joint" type="prismatic">
+			<parent name="EEBaseLink"/>
+			<child name="rs1_130_link"/>
+			<origin xyz="0 0 0.0495" rpy="0 0 0"/>
+			<axis xyz="-1 0 0"/>
+			<limit lower="0" upper="0.0125"/>
+		</joint>
+
+		<joint name="rs1_139_joint" type="prismatic">
+			<parent name="EEBaseLink"/>
+			<child name="rs1_139_link"/>
+			<origin xyz="0 0 0.0495" rpy="0 0 0"/>
+			<axis xyz="1 0 0"/>
+			<limit lower="0" upper="0.0125"/>
+		</joint>
+
+		<!-- <joint name="tool_joint" type="fixed">
+			<parent name="EEBaseLink"/>
+			<child name="tool"/>
+			<origin xyz="0 0 0.04" rpy="0 -1.571 0"/>
+		</joint> -->
+
+		<!-- Actuators（注意 mimic 在 Stonefish 中不可直接表达，只能在控制算法中实现） -->
+		<actuator name="jaw_servo_130" type="servo">
+			<controller position_gain="1.0" velocity_gain="1.0" max_torque="10.0" max_velocity="0.15"/>
+			<joint name="rs1_130_joint"/>
+		</actuator>
+		<!-- rs1_130_joint 的角度 = axis_a 的角度 × 0.83 + 0 -->
+
+		<actuator name="jaw_servo_139" type="servo">
+			<controller position_gain="1.0" velocity_gain="1.0" max_torque="10.0" max_velocity="0.15"/>
+			<joint name="rs1_139_joint"/>
+		</actuator>
+		<!-- rs1_139_joint 的角度 = rs1_130_joint 的角度 × 1 + 0 -->
+
+		<!-- Sensors -->
+		<sensor name="encoder_rs1_130" rate="100.0" type="odometry">
+			<history samples="1"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+			<link name="rs1_130_link"/>
+			<ros_publisher topic="/$(arg vehicle_name)/alpha5/rs1_130_joint"/>
+		</sensor>
+
+		<sensor name="encoder_rs1_139" rate="100.0" type="odometry">
+			<history samples="1"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+			<link name="rs1_139_link"/>
+			<ros_publisher topic="/$(arg vehicle_name)/alpha5/rs1_139_joint"/>
+		</sensor>
+
+		<sensor name="torque_rs1_130" rate="100.0" type="forcetorque">
+			<range force="1000.0 1000.0 1000.0" torque="1000.0 1000.0 1000.0"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+			<history samples="1"/>
+			<joint name="rs1_130_joint"/>
+			<ros_publisher topic="/$(arg vehicle_name)/gripper/torque_rs1_130"/>
+		</sensor>
+
+		<sensor name="torque_rs1_139" rate="100.0" type="forcetorque">
+			<range force="1000.0 1000.0 1000.0" torque="1000.0 1000.0 1000.0"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+			<history samples="1"/>
+			<joint name="rs1_139_joint"/>
+			<ros_publisher topic="/$(arg vehicle_name)/gripper/torque_rs1_139"/>
+		</sensor>
+
+		<!-- Manipulator Arm Attachment -->
+		<joint name="manipulator_mount_joint" type="fixed">
+			<parent name="base_link"/>
+			<child name="ArmBaseLink"/>
+			<origin xyz="0.196 -0.084 0.145" rpy="3.14 -1.57 0"/>
+		</joint>
+
+		<!-- End Effectors Attachment -->
+		<joint name="endeffector_mount_joint" type="fixed">
+			<parent name="ee_base_link"/>
+			<child name="EEBaseLink"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+		</joint>
+
+		<!-- EYE-IN-HAND Attachment -->
+		<sensor name="camera_hand" rate="30.0" type="camera">
+			<specs resolution_x="640" resolution_y="480" horizontal_fov="120.0"/>
+			<origin xyz="0.0 -0.05 -0.03" rpy="0.0 0.0 0.0"/>
+			<link name="ee_base_link"/>
+			<ros_publisher topic="/$(arg vehicle_name)/hand"/>
+		</sensor>
+
+		<light name="Spot_hand">
+			<specs radius="0.015" cone_angle="120.0" illuminance="500000.0"/>
+			<color temperature="5600.0"/>
+			<origin xyz="0.0 0.05 -0.04" rpy="0.0 0.0 0.0"/>
+			<link name="ee_base_link"/>
+		</light>
+
+		<world_transform xyz="$(arg position)" rpy="$(arg orientation)"/>
+		
+		<ros_subscriber thrusters="/$(arg vehicle_name)/setpoint/pwm"
+						servos="/$(arg vehicle_name)/desired_joint_state"/>
+		<!-- <ros_publisher thrusters="/$(arg vehicle_name)/thruster_state"/> -->
+	</robot>
+</scenario>

@@ -1,0 +1,11 @@
+moveit_setup_assistant_config:
+  URDF:
+    package: description_alpha
+    relative_path: urdf/alpha.urdf
+    xacro_args: ""
+  SRDF:
+    relative_path: config/alpha.srdf
+  CONFIG:
+    author_name: vincent_gu
+    author_email: todo@todo.todo
+    generated_timestamp: 1756213612

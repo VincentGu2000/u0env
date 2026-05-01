@@ -1,0 +1,185 @@
+<?xml version="1.0"?>
+<scenario>
+    <looks>
+        <look name="manipulator" rgb="0.2 0.15 0.1" roughness="0.6" metalness="0.8"/>
+        <look name="link4" gray="1.0" roughness="0.6" metalness="0.8" texture="link4_tex.png"/>
+    </looks>
+
+    <robot name="$(arg robot_name)" fixed="false" self_collisions="false">
+        <!-- Base -->
+        <base_link name="ArmBaseLink" type="model" physics="surface">
+            <physical>
+                <mesh filename="base_link_uji_hydro.obj" scale="1.0"/>
+                <thickness value="0.0"/>
+                <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+			</physical>
+            <material name="Dummy"/>
+            <look name="manipulator"/>
+        </base_link>
+
+        <!-- Link 1 -->
+        <link name="ArmLink1" type="model" physics="surface">
+            <physical>
+                <mesh filename="link1_hydro.obj" scale="1.0"/>
+                <thickness value="0.0"/>
+                <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+            </physical>
+            <material name="Dummy"/>
+            <look name="manipulator"/>
+        </link>
+
+        <!-- Link 2 -->
+        <link name="ArmLink2" type="model" physics="surface">
+            <physical>
+                <mesh filename="link2_hydro.obj" scale="1.0"/>
+                <thickness value="0.0"/>
+                <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+            </physical>
+            <material name="Dummy"/>
+            <look name="manipulator"/>
+        </link>
+
+        <!-- Link 3 -->
+        <link name="ArmLink3" type="model" physics="surface">
+            <physical>
+                <mesh filename="link3_hydro.obj" scale="1.0"/>
+                <thickness value="0.0"/>
+                <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+            </physical>
+            <material name="Dummy"/>
+            <look name="manipulator"/>
+        </link>
+
+        <!-- Link 4 -->
+        <link name="ArmLink4" type="model" physics="surface">
+            <physical>
+                <mesh filename="link4ft_hydro.obj" scale="1.0"/>
+                <thickness value="0.0"/>
+                <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+            </physical>
+            <material name="Dummy"/>
+            <look name="link4"/>
+        </link>
+
+        <!-- End Effector -->
+        <link name="EE" type="model" physics="surface">
+            <physical>
+                <mesh filename="eeprobe_hydro.obj" scale="1.0"/>
+                <thickness value="0.0"/>
+                <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+            </physical>
+            <material name="Neutral"/>
+            <look name="manipulator"/>
+        </link>
+
+        <!-- Finger1 -->
+        <link name="Finger1" type="model" physics="surface">
+            <physical>
+                <mesh filename="fingerA_hydro.obj" scale="1.0"/>
+                <thickness value="0.0"/>
+                <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+            </physical>
+            <material name="Dummy"/>
+            <look name="manipulator"/>
+        </link>
+
+        <!-- Finger2 -->
+        <link name="Finger2" type="model" physics="surface">
+            <physical>
+                <mesh filename="fingerA_hydro.obj" scale="1.0"/>
+                <thickness value="0.0"/>
+                <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+            </physical>
+            <material name="Dummy"/>
+            <look name="manipulator"/>
+        </link>
+
+        <!-- Joints -->
+        <joint name="Joint1" type="revolute">
+            <parent name="ArmBaseLink"/>
+            <child name="ArmLink1"/>
+            <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+            <axis xyz="0.0 0.0 1.0"/>
+            <limit lower="-1.0" upper="1.0"/>
+        </joint>
+
+        <joint name="Joint2" type="revolute">
+            <parent name="ArmLink1"/>
+            <child name="ArmLink2"/>
+            <origin xyz="0.1065 0.0 0.0" rpy="0 0 0"/>
+            <axis xyz="0.0 1.0 0.0"/>
+            <limit lower="-1.0" upper="1.0"/>
+        </joint>
+
+        <joint name="Joint3" type="revolute">
+            <parent name="ArmLink2"/>
+            <child name="ArmLink3"/>
+            <origin xyz="0.23332 0.0 0.0" rpy="0 0 0"/>
+            <axis xyz="0.0 1.0 0.0"/>
+            <limit lower="-1.0" upper="1.0"/>
+        </joint>
+
+        <joint name="Joint4" type="revolute">
+            <parent name="ArmLink3"/>
+            <child name="ArmLink4"/>
+            <origin xyz="0.103 0.0 0.201" rpy="0 0 0"/>
+            <axis xyz="0.0 0.0 1.0"/>
+            <limit lower="-1.0" upper="1.0"/>
+        </joint>
+
+        <joint name="Fix" type="fixed">
+            <parent name="ArmLink4"/>
+            <child name="EE"/>
+            <origin xyz="0.0 0.0 0.05" rpy="0 0 0"/>
+        </joint>
+
+        <joint name="Joint5" type="revolute">
+            <parent name="EE"/>
+            <child name="Finger1"/>
+            <origin xyz="0.03 0 0.1" rpy="0 0 0"/>
+            <axis xyz="0.0 1.0 0.0"/>
+            <limit lower="0.0" upper="1.0"/>
+        </joint>
+
+        <joint name="Joint6" type="revolute">
+            <parent name="EE"/>
+            <child name="Finger2"/>
+            <origin xyz="-0.03 0 0.1" rpy="3.14159 0 0"/>
+            <axis xyz="0.0 1.0 0.0"/>
+            <limit lower="0.0" upper="1.0"/>
+        </joint>
+
+        <!-- Actuators (Servos) -->
+        <actuator name="Servo1" type="servo">
+            <controller position_gain="1.0" velocity_gain="1.0" max_torque="100.0"/>
+            <joint name="Joint1"/>
+        </actuator>
+
+        <actuator name="Servo2" type="servo">
+            <controller position_gain="1.0" velocity_gain="1.0" max_torque="100.0"/>
+            <joint name="Joint2"/>
+        </actuator>
+
+        <actuator name="Servo3" type="servo">
+            <controller position_gain="1.0" velocity_gain="1.0" max_torque="100.0"/>
+            <joint name="Joint3"/>
+        </actuator>
+
+        <actuator name="Servo4" type="servo">
+            <controller position_gain="1.0" velocity_gain="1.0" max_torque="100.0"/>
+            <joint name="Joint4"/>
+        </actuator>
+
+        <actuator name="FServo1" type="servo">
+            <controller position_gain="1.0" velocity_gain="1.0" max_torque="10.0"/>
+            <joint name="Joint5"/>
+        </actuator>
+
+        <actuator name="FServo2" type="servo">
+            <controller position_gain="1.0" velocity_gain="1.0" max_torque="10.0"/>
+            <joint name="Joint6"/>
+        </actuator>
+
+        <world_transform rpy="0.0 0.0 0.0" xyz="$(arg robot_position)"/>
+    </robot>
+</scenario>

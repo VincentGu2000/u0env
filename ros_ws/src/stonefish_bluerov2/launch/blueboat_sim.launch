@@ -1,0 +1,12 @@
+<launch>
+    <include file="$(find stonefish_ros)/launch/simulator.launch">
+        <arg name="simulation_data" value="$(find stonefish_bluerov2)/data/" />
+        <arg name="scenario_description" value="$(find stonefish_bluerov2)/scenarios/blueboat_sea.scn" />
+        <arg name="simulation_rate" value="500" />
+        <arg name="graphics_resolution" value="1280 720" />
+        <arg name="graphics_quality" value="high" />
+    </include>
+
+    <!-- 启动 ardusim_patch.py 节点 -->
+    <node pkg="stonefish_bluerov2" type="ardusim_patch.py" name="ardusim_patch" ns="blueboat" output="screen" />
+</launch>

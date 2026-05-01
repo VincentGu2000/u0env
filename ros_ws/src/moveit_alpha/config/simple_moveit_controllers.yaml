@@ -1,0 +1,16 @@
+controller_list:
+  - name: alpha5_controller
+    action_ns: follow_joint_trajectory
+    type: FollowJointTrajectory
+    default: True
+    joints:
+      - axis_e
+      - axis_d
+      - axis_c
+      - axis_b
+  - name: gripper_controller
+    action_ns: follow_joint_trajectory
+    type: FollowJointTrajectory
+    default: True
+    joints:
+      - axis_a

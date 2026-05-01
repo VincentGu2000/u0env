@@ -1,0 +1,21 @@
+task_code,Instruction,Scenario,target name,Scn type,Robot type,planner type,eval_type,Collect_timeout,Train,Test,Eval_timeout,Eval
+pick_pipe0_shallow,Pick up the pipe,Ocean environment,pipe4pick0,shallow,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_pipe1_shallow,Pick up the pipe,Ocean environment,pipe4pick1,shallow,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_pipe0_factory,Pick up the pipe,Underwater factory,pipe4pick0,factory,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_pipe1_factory,Pick up the pipe,Underwater factory,pipe4pick1,factory,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_red_shallow,Pick up the red cylinder,Ocean environment,redcyl,shallow,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_redx_shallow,Pick up the red cylinder,Ocean environment,redcyl,shallow_multi_blue,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_red_factory,Pick up the red cylinder,Underwater factory,redcyl,factory,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_redx_factory,Pick up the red cylinder,Underwater factory,redcyl,factory_multi_blue,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_blue_shallow,Pick up the blue cylinder,Ocean environment,bluecyl,shallow,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_bluex_shallow,Pick up the blue cylinder,Ocean environment,bluecyl,shallow_multi_red,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_blue_factory,Pick up the blue cylinder,Underwater factory,bluecyl,factory,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+pick_bluex_factory,Pick up the blue cylinder,Underwater factory,bluecyl,factory_multi_red,bluerov2_alpha5_robotiq,alpha_robotiq_grasping,eval_grasping,60,100,30,180,40
+transfer_red_shallow,Pick up the red cylinder and transfer it to the box,Ocean environment,redcyl,shallow_trans,bluerov2_alpha5_robotiq,alpha_robotiq_transporting,eval_transporting,90,100,30,270,40
+inspect_pipeline_pool,Inspect the pipeline,Industrial pool with pipelines,none,pipetank,bluerov2,blue_path_tracking,eval_tracking,150,50,15,450,20
+inspect_pipeline_sea,Inspect the pipeline,Subsea pipeline,none,pipesea,bluerov2,blue_path_tracking,eval_tracking,120,50,15,360,20
+scan_ship_modern,Scan the ship,Ancient shipwreck,none,ship_modern,bluerov2,blue_path_tracking,eval_tracking,90,50,15,270,20
+scan_ship_ancient,Scan the ship,Modern shipwreck,none,ship_ancient,bluerov2,blue_path_tracking,eval_tracking,90,50,15,270,20
+goto_water_tower,Go to the water tower,Lake with rocks,none,astar,bluerov2,blue_path_tracking,eval_tracking,60,100,30,180,40
+goto_charge_station,Go to the charge station,Lake with equipment,none,lake,bluerov2,blue_path_tracking,eval_tracking,60,100,30,180,40
+follow_boat,Follow the boat,Blank sea,none,shiptrack,bluerov2,blue_ship_tracking,eval_follow,90,50,15,270,20

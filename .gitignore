@@ -1,0 +1,27 @@
+/.vscode/
+
+/.history/
+
+**/__pycache__/
+
+**/build/
+
+**/devel/
+
+/dataset/
+
+# Keep origin folder structure but ignore contents (user downloads alpha_description here)
+/ros_ws/src/description_alpha/origin/alpha_description/*
+!/ros_ws/src/description_alpha/origin/alpha_description/.gitkeep
+
+# Auto-generated from origin/alpha_description (run tools/dataprocess/pkg_install.py)
+/ros_ws/src/description_alpha/config/
+/ros_ws/src/description_alpha/meshes/
+/ros_ws/src/description_alpha/urdf/
+/ros_ws/src/description_alpha/xacro/
+/ros_ws/src/stonefish_bluerov2/data/alpha5/end_effectors/
+/ros_ws/src/stonefish_bluerov2/data/alpha5/*.obj
+
+/ros_ws/src/stonefish_bluerov2/scripts/rl_policy/
+
+/ros_ws/src/stonefish_bluerov2/scenarios/scnfile/

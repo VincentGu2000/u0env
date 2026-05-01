@@ -1,0 +1,9 @@
+<launch>
+    <include file="$(find stonefish_ros)/launch/simulator.launch">
+        <arg name="simulation_data" value="$(find stonefish_bluerov2)/../../../cpp_env/data" />
+        <arg name="scenario_description" value="$(find stonefish_bluerov2)/../../../cpp_env/scenarios/my_simulation_test.scn" />
+        <arg name="simulation_rate" value="100" />
+        <arg name="graphics_resolution" value="1280 720" />
+        <arg name="graphics_quality" value="high" />
+    </include>
+</launch>

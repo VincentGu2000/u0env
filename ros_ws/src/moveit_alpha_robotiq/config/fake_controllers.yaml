@@ -1,0 +1,17 @@
+controller_list:
+  - name: fake_alpha5_controller
+    type: $(arg fake_execution_type)
+    joints:
+      - axis_e
+      - axis_d
+      - axis_c
+      - axis_b
+  - name: fake_gripper_controller
+    type: $(arg fake_execution_type)
+    joints:
+      - axis_a
+initial:  # Define initial robot poses per group
+  - group: alpha5
+    pose: init_pose
+  - group: gripper
+    pose: close

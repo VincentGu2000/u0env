@@ -1,0 +1,55 @@
+<launch>
+    <env name="ROSCONSOLE_CONFIG_FILE"
+         value="$(find stonefish_bluerov2)/config/rosconsole_warn.config"/>
+
+    <arg name="data_path" default="episode0" />
+    <arg name="robot_type" default="bluerov2_alpha5_robotiq"/>
+    <arg name="scn_type" default="shallowfixed"/>
+    <arg name="ctl_type" default="alpha_robotiq_grasping"/>
+    <!-- 启动仿真 -->
+    <include file="$(find stonefish_ros)/launch/simulator.launch">
+        <arg name="simulation_data" value="$(find stonefish_bluerov2)/data/" />
+        <arg name="scenario_description" value="$(find stonefish_bluerov2)/scenarios/scnfile/$(arg robot_type)_$(arg scn_type).scn" />
+        <arg name="simulation_rate" value="100" />
+        <arg name="graphics_resolution" value="1280 720" />
+        <arg name="graphics_quality" value="high" />
+    </include>
+
+    <group unless="$(eval arg('robot_type') == 'bluerov2')">
+        <!-- 启动 alpha5_state.py 节点 -->
+        <node pkg="stonefish_bluerov2" type="alpha5_state.py" name="alpha5_state" ns="bluerov2" output="screen" />
+
+        <!-- 启动 alpha5_controller.py 节点 -->
+        <node pkg="stonefish_bluerov2" type="alpha5_controller.py" name="alpha5_controller" ns="bluerov2" output="screen">
+            <param name="robot_type" value="$(arg robot_type)"/>
+        </node>
+
+        <!-- 启动 MoveIt 控制器 -->
+        <group if="$(eval arg('robot_type') == 'bluerov2_alpha5')">
+            <include file="$(find moveit_alpha)/launch/alpha.launch" />
+        </group>
+        <group if="$(eval arg('robot_type') == 'bluerov2_alpha5_robotiq')">
+            <include file="$(find moveit_alpha_robotiq)/launch/alpha_robotiq.launch" />
+        </group>
+
+        <!-- 启动 alpha_ee_state.py 节点 -->
+        <node pkg="stonefish_bluerov2" type="alpha_ee_state.py" name="alpha_ee_state" output="screen" />
+    </group>
+
+    <!-- 启动 bluerov2_controller.py 节点 -->
+    <node pkg="stonefish_bluerov2" type="bluerov2_controller.py" name="bluerov2_controller" ns="bluerov2" output="screen" />
+
+    <!-- 启动数据采集 -->
+    <node pkg="bluerov2_control" type="vla_data_collector.py" name="vla_data_collector" output="screen">
+        <param name="sample_rate" value="10.0" />
+        <param name="save_dir" value="$(find bluerov2_control)/../../../dataset/origin/$(arg data_path)" />
+    </node>
+
+    <!-- 启动自动控制脚本 -->
+    <node pkg="bluerov2_control" type="$(arg ctl_type).py" name="$(arg ctl_type)" output="screen">
+        <param name="data_path" value="$(arg data_path)" />
+    </node>
+
+    <!-- 启动数据可视化节点 -->
+    <!-- <node pkg="stonefish_bluerov2" type="pose_visualize.py" name="pose_visualize" ns="bluerov2" output="screen" /> -->
+</launch>

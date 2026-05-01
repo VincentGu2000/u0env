@@ -1,0 +1,162 @@
+<?xml version="1.0"?>
+<scenario>
+    <looks>
+        <look name="grass_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="stonegrass/grass.png"/>		   
+        <look name="stone_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="stonegrass/stone.png"/>	   
+        <look name="shell_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="shell/shell.png"/>	
+        <look name="redstone_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="redstone/redstone.png"/>
+        <look name="coral_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="coral/coral.png"/>	
+		<look name="trashbag_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="trashbag/trashbag.png"/>
+        <!-- <look name="tree_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="tree/tree.png"/> -->
+	</looks>
+    
+	<!-- <static name="tree" type="model" physics="submerged">
+		<physical>
+			<mesh filename="cyl/cyl.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="tree/tree.obj" scale="0.001"/>
+	        <origin rpy="1.57 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+	    <material name="Rock"/>
+	    <look name="tree_surface"/>
+	    <world_transform rpy="0.0 0.0 0.0" xyz="4.0 2.0 2.8"/>
+	</static> -->
+
+	<static name="grass" type="model" physics="submerged">
+		<physical>
+			<mesh filename="cyl/cyl.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="stonegrass/grass.obj" scale="2.0"/>
+	        <origin rpy="3.14 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+	    <material name="Rock"/>
+	    <look name="grass_surface"/>
+		<world_transform xyz="$(arg grass_position) 3.0" rpy="0.0 0.0 $(arg grass_yaw)"/>
+	</static>
+
+	<!-- <static name="coral" type="model" physics="submerged">
+		<physical>
+			<mesh filename="cyl/cyl.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="coral/coral.obj" scale="1.5"/>
+	        <origin rpy="3.14 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+        <material name="Rock"/>
+        <look name="coral_surface"/>
+		<world_transform xyz="$(arg coral_position) 3.0" rpy="0.0 0.0 $(arg coral_yaw)"/>
+	</static> -->
+
+	<static name="stone" type="model" physics="submerged">
+		<physical>
+			<mesh filename="cyl/cyl.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="stonegrass/stone.obj" scale="3"/>
+	        <origin rpy="3.14 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+        <material name="Rock"/>
+        <look name="stone_surface"/>
+		<world_transform xyz="$(arg stone_position) 3.0" rpy="0.0 0.0 $(arg stone_yaw)"/>
+	</static>
+
+	<static name="redstone" type="model" physics="submerged">
+		<physical>
+			<mesh filename="redstone/redstone.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="redstone/redstone.obj" scale="15"/>
+	        <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+        <material name="Rock"/>
+        <look name="redstone_surface"/>
+		<world_transform xyz="$(arg redstone_position) 3.0" rpy="0.0 0.0 $(arg redstone_yaw)"/>
+	</static>
+
+    <looks>   
+        <look name="sticks_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="sticks/sticks.png"/>	   
+	</looks>
+
+	<static name="sticks" type="model" physics="submerged">
+		<physical>
+			<mesh filename="sticks/sticks0.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="sticks/sticks0.obj" scale="1"/>
+	        <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+        <material name="Rock"/>
+        <look name="sticks_surface"/>
+		<world_transform xyz="$(arg sticks0_position) 3.0" rpy="0.0 0.0 $(arg sticks0_yaw)"/>
+	</static>
+
+	<static name="sticks" type="model" physics="submerged">
+		<physical>
+			<mesh filename="sticks/sticks1.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="sticks/sticks1.obj" scale="1"/>
+	        <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+        <material name="Rock"/>
+        <look name="sticks_surface"/>
+		<world_transform xyz="$(arg sticks1_position) 3.0" rpy="0.0 0.0 $(arg sticks1_yaw)"/>
+	</static>
+
+    <looks>   
+        <look name="container_surface" gray="1.0" roughness="0.5" metalness="0.2" texture="container/container.png"/>	   
+	</looks>
+
+	<static name="container0" type="model" physics="submerged">
+		<physical>
+			<mesh filename="cyl/cyl.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="container/container0.obj" scale="10"/>
+	        <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+        <material name="Rock"/>
+        <look name="container_surface"/>
+		<world_transform xyz="$(arg container0_position) 3.0" rpy="0.0 0.0 $(arg container0_yaw)"/>
+	</static>	
+
+	
+
+	<!-- <static name="trash" type="model" physics="submerged">
+		<physical>
+			<mesh filename="cyl/cyl.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="trashbag/trashbag.obj" scale="2.0"/>
+	        <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+        <material name="Rock"/>
+        <look name="trashbag_surface"/>		
+		<world_transform xyz="$(arg trash_position) 3.0" rpy="0.0 0.0 $(arg trash_yaw)"/>
+	</static> -->
+
+	<static name="shell" type="model" physics="submerged">
+		<physical>
+			<mesh filename="cyl/cyl.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+	    <visual>
+	        <mesh filename="shell/shell.obj" scale="1.0"/>
+	        <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+	    </visual>
+	    <material name="Rock"/>
+	    <look name="shell_surface"/>
+		<world_transform xyz="$(arg shell_position) 3.0" rpy="0.0 0.0 $(arg shell_yaw)"/>
+	</static>
+</scenario>

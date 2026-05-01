@@ -1,0 +1,285 @@
+<?xml version="1.0"?>
+<scenario>
+	<environment>
+		<ned latitude="39.985" longitude="116.339"/>
+		
+		<ocean>
+			<water density="1000.0" jerlov="0.25" temperature="15.0"/>
+			<waves height="0.0"/>
+			<particles enabled="false"/>
+			<current type="uniform">
+				<velocity xyz="0.0 0.0 0.0"/>
+			</current>
+			<!-- <current type="jet">
+				<center xyz="0.0 0.0 2.0"/>
+				<outlet radius="0.2"/>
+				<velocity xyz="1.0 1.0 0.0"/>
+			</current> -->
+		</ocean>
+
+		<atmosphere>
+			<sun azimuth="180.0" elevation="90.0"/>
+			<!-- <conditions temperature="20.0" pressure="101300.0" humidity="0.5"> -->
+			<wind type="uniform">
+				<velocity xyz="0.0 0.0 0.0"/>
+			</wind>
+			<!-- <wind type="jet">
+				<center xyz="0.0 0.0 3.0"/>
+				<outlet radius="0.2"/>
+				<velocity xyz="0.0 2.0 0.0"/>
+			</wind> -->
+		</atmosphere>
+	</environment>
+
+	<materials>
+		<material name="Neutral" density="1000.0" restitution="0.5"/>
+		<material name="Rock" density="3000.0" restitution="0.8"/>
+		<material name="Fiberglass" density="1500.0" restitution="0.3"/>
+		<material name="Aluminium" density="2710.0" restitution="0.7"/>
+		<friction_table>
+			<friction material1="Neutral" material2="Neutral" static="0.5" dynamic="0.2"/>
+			<friction material1="Neutral" material2="Rock" static="0.2" dynamic="0.1"/>
+			<friction material1="Neutral" material2="Fiberglass" static="0.5" dynamic="0.2"/>
+			<friction material1="Neutral" material2="Aluminium" static="0.5" dynamic="0.2"/>
+			<friction material1="Rock" material2="Rock" static="0.9" dynamic="0.7"/>
+			<friction material1="Rock" material2="Fiberglass" static="0.6" dynamic="0.4"/>
+			<friction material1="Rock" material2="Aluminium" static="0.6" dynamic="0.3"/>
+			<friction material1="Fiberglass" material2="Fiberglass" static="0.5" dynamic="0.2"/>
+			<friction material1="Fiberglass" material2="Aluminium" static="0.5" dynamic="0.2"/>
+			<friction material1="Aluminium" material2="Aluminium" static="0.8" dynamic="0.5"/>
+		</friction_table>
+	</materials>
+
+	<looks>
+		<look name="yellow" rgb="1.0 0.9 0.0" roughness="0.3"/>
+		<look name="gray" gray="0.3" roughness="0.4" metalness="0.5"/>
+		<look name="seabed" rgb="0.7 0.7 0.5" roughness="0.9"/>
+		<look name="propeller" gray="1.0" roughness="0.3" texture="propeller_tex.png"/>
+		<look name="duct" gray="0.1" roughness="0.4" metalness="0.5"/>
+		<look name="dark" rgb="0.2 0.15 0.1" roughness="0.6" metalness="0.8"/>
+		<look name="pipe" rgb="1.0 0.2 0.0" roughness="0.2" metalness="0.3"/> 
+	</looks>
+
+	<!-- Terrain (plane, height map, canyon model) -->
+	<static name="Bottom" type="plane">
+		<material name="Rock"/>
+		<look name="seabed"/>
+		<world_transform rpy="0.0 0.0 0.0" xyz="0.0 0.0 2.0"/>
+	</static>
+	<!-- <static name="Bottom" type="terrain">
+		<height_map filename="terrain.png"/>
+		<dimensions scalex="0.1" scaley="0.2" height="10.0"/>
+		<material name="Rock"/>
+		<look name="seabed"/>
+		<world_transform xyz="0.0 0.0 10.0" rpy="0.0 0.0 0.0"/>
+	</static> -->
+	<!-- <static name="Canyon" type="model">
+		<physical>
+			<mesh filename="canyon.obj" scale="1.0" convex="true"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+		</physical>
+		<visual>
+			<mesh filename="canyon.obj" scale="1.0"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+		</visual>
+		<material name="Rock"/>
+		<look name="Gray"/>
+		<world_transform xyz="0.0 0.0 10.0" rpy="0.0 0.0 0.0"/>
+	</static> -->
+
+	<!-- Obstacles (sphere, wall, cylinder) -->
+	<static name="Ball" type="sphere">
+		<dimensions radius="0.5"/>
+		<material name="Steel"/>
+		<look name="Yellow"/>
+		<world_transform xyz="-5.0 2.0 0.7" rpy="0.0 0.0 0.0"/>
+	</static>
+	<static name="Wall" type="box">
+		<dimensions xyz="10.0 0.2 1.6"/>
+		<material name="Steel"/>
+		<look name="Gray"/>
+		<world_transform xyz="0.0 5.0 0.4" rpy="0.0 0.0 0.0"/>
+	</static>
+	<static name="HorizontalPipe" type="cylinder">
+		<dimensions radius="0.25" height="4.0"/>
+		<material name="Fiberglass"/>
+		<look name="pipe"/>
+		<world_transform rpy="1.57 0.0 1.57" xyz="-2.0 3.0 0.0"/>
+	</static>
+
+	<!-- Multiple obstacles loaded from file -->
+	<static name="Multiobj" type="model">
+		<physical>
+			<mesh filename="multi_object_test.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>		
+		<material name="Aluminium"/>
+		<look name="gray"/>
+		<world_transform rpy="0.0 0.0 0.0" xyz="2.0 2.0 0.0"/>
+		<sensor name="cam" type="camera" rate="10.0">
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+			<specs resolution_x="1360" resolution_y="1024" horizontal_fov="55.0"/>
+		</sensor>
+	</static>
+
+	<!-- Virtual animated objects -->
+	<!-- Tracking task: Let ROV controller track the Anim trajectory to test RL policies. -->
+	<!-- Visual recognition: If Anim carries a model or texture, it can serve as a visual detection target. -->
+	<!-- Guided navigation: Multiple animated targets can be set to simulate task waypoints. -->
+	<!-- <animated name="Anim" type="empty" collisions="false">
+		<trajectory type="spline" playback="boomerang">
+			<keypoint time="0.0" xyz="0.0 0.0 -4.0" rpy="0.0 2.0 0.0"/>
+			<keypoint time="1.0" xyz="10.0 0.0 0.0" rpy="0.0 2.0 0.0"/>
+			<keypoint time="4.0" xyz="10.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+			<keypoint time="7.0" xyz="10.0 4.0 0.0" rpy="0.0 0.0 10.0"/>
+			<keypoint time="10.0" xyz="0.0 0.0 5.0" rpy="1.0 2.0 0.0"/>
+			<keypoint time="14.0" xyz="0.0 0.0 5.0" rpy="1.0 2.0 0.0"/>
+		</trajectory>
+		<sensor name="gpsanim" type="gps" rate="1.0">
+			<origin rpy="0.0 0.0 0.0" xyz="-0.54 -0.35 -0.74"/>
+			<noise ned_position="0.5"/>
+		</sensor>		
+	</animated> -->
+	<!-- A boat represented as an animated body -->
+	<animated name="AnimMesh" type="model" collisions="false">
+		<physical>
+			<mesh filename="boat.obj" scale="1.0"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+		</physical>
+		<visual>
+			<mesh filename="boat_gra.obj" scale="1.0"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+		</visual>
+		<material name="steel"/>
+		<look name="Yellow"/>
+		<trajectory type="spline" playback="boomerang">
+			<keypoint time="0.0" xyz="3.0 3.0 0.0" rpy="0.0 0.0 0.0"/>
+			<keypoint time="3.0" xyz="5.0 3.0 0.0" rpy="0.0 0.0 0.0"/>
+		</trajectory>
+	</animated>
+	
+	
+	<dynamic name="Ball" type="sphere" physics="submerged">
+		<dimensions radius="0.5"/>
+		<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		<material name="Aluminium"/>
+		<look name="gray"/>
+		<world_transform rpy="0.0 0.0 0.0" xyz="-4.0 -4.0 0.0"/>
+		<sensor name="dvl" type="dvl" rate="5.0">
+			<origin rpy="3.1416 0.0 -0.785" xyz="-4.0 -4.0 0.4"/>
+			<specs beam_angle="30.0"/>
+			<range velocity="9.0 9.0 9.0" altitude_min="0.5" altitude_max="81.0"/>
+			<noise velocity="0.0015" altitude="0.001"/>
+		</sensor>
+	</dynamic>
+	<dynamic name="Mesh" type="model" physics="submerged">
+		<physical>
+			<mesh filename="aquadelmo_phy.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</physical>
+		<visual>
+			<mesh filename="aquadelmo.obj" scale="1.0"/>
+			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+		</visual>
+		<material name="steel"/>
+		<look name="Yellow"/>
+		<world_transform xyz="4.0 -4.0 0.8" rpy="0.0 0.0 0.0"/>
+	</dynamic>
+	<!-- <dynamic name="Comp" physics="submerged" type="compound">
+		<external_part name="Part1" type="sphere" physics="submerged" buoyant="true">
+			<dimensions radius="0.5"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+			<material name="Steel"/>
+			<look name="Yellow"/>
+			<compound_transform xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+		</external_part>
+		<internal_part name="Part2" type="box" physics="submerged" buoyant="true">
+			<dimensions xyz="0.5 0.1 0.1"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+			<material name="Steel"/>
+			<look name="Yellow"/>
+			<compound_transform xyz="0.25 0.0 0.0" rpy="0.0 0.0 0.0"/>
+		<internal_part/>
+		<world_transform xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+	</dynamic> -->
+
+	<robot name="Robot" fixed="false" self_collisions="false">
+		<base_link name="Base" type="sphere" physics="surface">
+			<dimensions radius="0.2"/>
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+			<material name="Steel"/>
+			<look name="Green"/>
+		</base_link>
+		<link name="Link1" type="box" physics="surface">
+			<dimensions xyz="0.1 0.02 0.5"/>
+			<origin xyz="0.0 0.0 -0.2" rpy="0.0 0.0 3.14159"/>
+			<material name="Steel"/>
+			<look name="Green"/>
+		</link>
+		<link name="Link2" type="box" physics="surface">
+			<dimensions xyz="0.1 0.02 0.5"/>
+			<origin xyz="0.0 0.0 -0.2" rpy="0.0 0.0 3.14159"/>
+			<material name="Steel"/>
+			<look name="Green"/>
+		</link>
+		<joint name="Joint1" type="revolute">
+			<parent name="Base"/>
+			<child name="Link1"/>
+			<origin xyz="0.0 0.25 -0.2" rpy="0.0 0.0 0.0"/>
+			<axis xyz="0.0 1.0 0.0"/>
+		</joint>
+		<joint name="Joint2" type="revolute">
+			<parent name="Base"/>
+			<child name="Link2"/>
+			<origin xyz="0.0 -0.25 -0.2" rpy="0.0 0.0 0.0"/>
+			<axis xyz="0.0 1.0 0.0"/>
+		</joint>
+		<actuator name="Servo" type="servo">
+			<controller position_gain="1.0" velocity_gain="1.0" max_torque="10.0"/>
+			<joint name="Joint1"/>
+		</actuator>
+		<sensor name="Encoder" type="encoder">
+			<history samples="1000"/>
+			<joint name="Joint2"/>
+		</sensor>
+		<sensor name="IMU" type="imu" rate="10.0">
+			<origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+			<link name="Link2"/>
+		</sensor>
+		<world_transform xyz="3.0 2.0 0.0" rpy="0.0 0.0 0.0"/>
+	</robot>
+
+    <include file="robots/girona500auv_full.scn">
+		<arg name="robot_name" value="GIRONA500"/>
+		<arg name="robot_position" value="0.0 0.0 0.0"/>
+	</include>
+
+	<include file="robots/robot_arm.scn">
+		<arg name="robot_name" value="Manipulator"/>
+		<arg name="robot_position" value="0.0 0.5 0.0"/>
+	</include>
+
+	<include file="robots/girona500auv_full.scn">
+		<arg name="robot_name" value="GIRONA500_2"/>
+		<arg name="robot_position" value="2.5 0.0 0.0"/>
+	</include>
+
+	<include file="robots/girona500auv_full.scn">
+		<arg name="robot_name" value="GIRONA500_3"/>
+		<arg name="robot_position" value="5.0 0.0 0.0"/>
+	</include>
+    
+    <comm name="Modem" type="acoustic_modem" device_id="2">
+		<connect device_id="1"/>
+		<specs min_vertical_fov="0.0" max_vertical_fov="360.0" range="1000.0"/>
+		<world_transform rpy="3.14159 0.0 0.0" xyz="100.0 20.0 4.0"/>
+	</comm>
+
+	<!--
+    <contact name="EEPipeContact">
+		<bodyA name="HorizontalPipe" display="path"/>
+		<bodyB name="GIRONA500/Vehicle"/>
+		<history points="100"/>
+	</contact>
+	-->
+</scenario>
