@@ -65,8 +65,12 @@ def main():
     # 2. Read parquet files -> {episode_index: task_index}
     import pandas as pd
 
-    data_dir = dataset_path / "data" / "chunk-000"
-    parquet_files = sorted(data_dir.glob("episode_*.parquet"))
+    data_dir = dataset_path / "data"
+    # 读取所有 chunk 目录下的 parquet 文件
+    parquet_files = []
+    for chunk_dir in sorted(data_dir.glob("chunk-*")):
+        if chunk_dir.is_dir():
+            parquet_files.extend(sorted(chunk_dir.glob("episode_*.parquet")))
     print(f"\nFound {len(parquet_files)} parquet files")
 
     ep_info = {}  # {episode_index: (task_index, traj_length)}

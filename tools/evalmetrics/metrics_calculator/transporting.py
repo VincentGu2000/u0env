@@ -1,6 +1,6 @@
 """
 搬运指标计算模块
-计算搬运任务的成功率、一阶段抓取成功率和二阶段搬运离目的地距离
+计算搬运任务的成功率、一阶段抓取成功率、搬运成功率和二阶段搬运离目的地距离
 """
 
 import numpy as np
@@ -100,6 +100,35 @@ class TransportingMetrics:
         
         return grasp_success_count / len(episodes)
     
+    def calculate_transport_success_rate(self, task_code: str, episodes: List[int],
+                                         distance_threshold: float = 0.5) -> float:
+        """
+        计算搬运成功率（dest_distance 存在小于阈值的情况）
+        
+        Args:
+            task_code: 任务代码
+            episodes: episode 列表
+            distance_threshold: 距离阈值（默认0.5m）
+            
+        Returns:
+            搬运成功率 (0-1)
+        """
+        if not episodes:
+            return 0.0
+        
+        transport_success_count = 0
+        
+        for ep in episodes:
+            data = self.data_loader.load_episode_data(task_code, ep)
+            if data is None or 'dest_distance' not in data.columns:
+                continue
+            
+            # 检查 dest_distance 是否存在小于阈值的情况
+            if (data['dest_distance'] < distance_threshold).any():
+                transport_success_count += 1
+        
+        return transport_success_count / len(episodes)
+    
     def calculate_stage2_transport_distance(self, task_code: str, episodes: List[int]) -> Dict:
         """
         计算二阶段搬运离目的地距离
@@ -169,6 +198,7 @@ class TransportingMetrics:
                 'task_code': task_code,
                 'success_rate': 0.0,
                 'stage1_grasp_rate': 0.0,
+                'transport_success_rate': 0.0,
                 'stage2_transport_distance': {
                     'mean': None, 'std': None, 'min': None, 'max': None, 'episode_distances': {}
                 },
@@ -196,6 +226,9 @@ class TransportingMetrics:
         # 计算一阶段抓取成功率
         stage1_grasp_rate = self.calculate_stage1_grasp_rate(task_code, episodes, consecutive_frames)
         
+        # 计算搬运成功率（dest_distance < 0.5）
+        transport_success_rate = self.calculate_transport_success_rate(task_code, episodes)
+        
         # 计算二阶段搬运离目的地距离
         stage2_transport_distance = self.calculate_stage2_transport_distance(task_code, episodes)
         
@@ -203,6 +236,7 @@ class TransportingMetrics:
             'task_code': task_code,
             'success_rate': success_rate,
             'stage1_grasp_rate': stage1_grasp_rate,
+            'transport_success_rate': transport_success_rate,
             'stage2_transport_distance': stage2_transport_distance,
             'total_episodes': len(episodes),
             'successful_episodes': len(successful_episodes)

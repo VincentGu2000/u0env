@@ -9,11 +9,18 @@ plt.rcParams['font.family'] = 'Times New Roman'
 
 # 输入路径
 csv_paths = [
-    "dataset/lerobot_full/episode_frame_summary_lerobot_full.csv",
-    "dataset/lerobot_test/episode_frame_summary_lerobot_test.csv"
+    "dataset/usim/train/episode_frame_summary_lerobot_train.csv",
+    "dataset/usim/test/episode_frame_summary_lerobot_test.csv"
 ]
 df_all = pd.concat([pd.read_csv(p) for p in csv_paths], ignore_index=True)
 df_all = df_all[df_all['Subfolder'] != 'Total']
+
+# 读取轨迹标签文件，获取每条轨迹的长度和分类
+task_label_paths = [
+    "dataset/usim/train/task_labels_lerobot.csv",
+    "dataset/usim/test/task_labels_lerobot.csv"
+]
+df_labels = pd.concat([pd.read_csv(p) for p in task_label_paths], ignore_index=True)
 
 # 输出路径
 save_dir = "dataset/plt_image"
@@ -91,8 +98,24 @@ for cat in ['Grasping', 'Transport', 'Tracking', 'Navigation']:
     cat_total_frames = cat_df['Total_Frames'].sum()
     cat_total_episodes = cat_df['Episode_Count'].sum()
     frame_pct = cat_total_frames / total_all_frames * 100
-    avg_time_mean = cat_df['Average_Time_s'].mean()
-    avg_time_std = cat_df['Average_Time_s'].std(ddof=1) if len(cat_df) > 1 else 0.0
+    
+    # 计算类内所有轨迹时长的标准差
+    # 从 df_labels 中获取该分类下所有轨迹的长度
+    cat_label_map = {
+        'Grasping': 'grasping',
+        'Transport': 'transfer',
+        'Tracking': 'tracking',
+        'Navigation': 'navigation'
+    }
+    cat_labels = df_labels[df_labels['category'] == cat_label_map[cat]]
+    if len(cat_labels) > 0:
+        traj_times = cat_labels['traj_length'] / 10  # 转换为秒（假设帧率为10fps）
+        avg_time_mean = traj_times.mean()
+        avg_time_std = traj_times.std(ddof=1)
+    else:
+        avg_time_mean = cat_df['Average_Time_s'].mean()
+        avg_time_std = cat_df['Average_Time_s'].std(ddof=1) if len(cat_df) > 1 else 0.0
+    
     category_stats.append({
         'Category': cat,
         'Total_Frames': f"{cat_total_frames} ({frame_pct:.1f}%)",
@@ -101,8 +124,14 @@ for cat in ['Grasping', 'Transport', 'Tracking', 'Navigation']:
     })
 
 # 添加 Total 行
-all_avg_time_mean = df_cat['Average_Time_s'].mean()
-all_avg_time_std = df_cat['Average_Time_s'].std(ddof=1)
+# 计算所有轨迹时长的标准差
+if len(df_labels) > 0:
+    all_traj_times = df_labels['traj_length'] / 10  # 转换为秒（假设帧率为10fps）
+    all_avg_time_mean = all_traj_times.mean()
+    all_avg_time_std = all_traj_times.std(ddof=1)
+else:
+    all_avg_time_mean = df_cat['Average_Time_s'].mean()
+    all_avg_time_std = df_cat['Average_Time_s'].std(ddof=1)
 category_stats.append({
     'Category': 'Total',
     'Total_Frames': f"{total_all_frames} (100.0%)",

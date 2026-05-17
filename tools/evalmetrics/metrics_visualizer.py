@@ -95,6 +95,7 @@ class MetricsVisualizer:
                     'task_type': 'transporting',
                     'success_rate': task_metrics.get('success_rate'),
                     'stage1_grasp_rate': task_metrics.get('stage1_grasp_rate'),
+                    'transport_success_rate': task_metrics.get('transport_success_rate'),
                     'stage2_transport_distance_mean': transport_dist.get('mean'),
                     'stage2_transport_distance_std': transport_dist.get('std'),
                     'total_episodes': task_metrics.get('total_episodes'),
@@ -104,10 +105,13 @@ class MetricsVisualizer:
         # 处理跟踪指标
         if 'tracking' in metrics:
             for task_code, task_metrics in metrics['tracking'].items():
+                avg_track_dist = task_metrics.get('avg_tracking_distance', {})
                 rows.append({
                     'task_code': task_code,
                     'task_type': 'tracking',
                     'success_rate': task_metrics.get('success_rate'),
+                    'avg_tracking_distance_mean': avg_track_dist.get('mean'),
+                    'avg_tracking_distance_std': avg_track_dist.get('std'),
                     'total_episodes': task_metrics.get('total_episodes'),
                     'successful_episodes': task_metrics.get('successful_episodes')
                 })

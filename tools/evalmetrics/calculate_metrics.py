@@ -183,27 +183,30 @@ def print_summary(metrics: dict):
     # 搬运指标
     if metrics.get('transporting'):
         print("\n【搬运指标】")
-        print(f"{'任务代码':<30} {'成功率':<10} {'抓取成功率':<12} {'最终距离(m)':<12} {'成功/总数'}")
-        print("-" * 80)
+        print(f"{'任务代码':<30} {'成功率':<10} {'抓取成功率':<12} {'搬运成功率':<12} {'最终距离(m)':<12} {'成功/总数'}")
+        print("-" * 95)
         for task_code, task_metrics in metrics['transporting'].items():
             success_rate = task_metrics.get('success_rate', 0) or 0
             grasp_rate = task_metrics.get('stage1_grasp_rate', 0) or 0
+            transport_success_rate = task_metrics.get('transport_success_rate', 0) or 0
             transport_dist = task_metrics.get('stage2_transport_distance', {}).get('mean')
             successful = task_metrics.get('successful_episodes', 0)
             total = task_metrics.get('total_episodes', 0)
             dist_str = _fmt(transport_dist, "{:.4f}")
-            print(f"{task_code:<30} {success_rate:>9.2%} {grasp_rate:>11.2%} {dist_str:>11} {successful:>3}/{total}")
+            print(f"{task_code:<30} {success_rate:>9.2%} {grasp_rate:>11.2%} {transport_success_rate:>11.2%} {dist_str:>11} {successful:>3}/{total}")
     
     # 跟踪指标
     if metrics.get('tracking'):
         print("\n【跟踪指标】")
-        print(f"{'任务代码':<30} {'成功率':<10} {'成功/总数'}")
-        print("-" * 50)
+        print(f"{'任务代码':<30} {'成功率':<10} {'平均跟踪距离(m)':<18} {'成功/总数'}")
+        print("-" * 70)
         for task_code, task_metrics in metrics['tracking'].items():
             success_rate = task_metrics.get('success_rate', 0) or 0
+            avg_track_dist = task_metrics.get('avg_tracking_distance', {}).get('mean')
             successful = task_metrics.get('successful_episodes', 0)
             total = task_metrics.get('total_episodes', 0)
-            print(f"{task_code:<30} {success_rate:>9.2%} {successful:>3}/{total}")
+            dist_str = _fmt(avg_track_dist, "{:.4f}")
+            print(f"{task_code:<30} {success_rate:>9.2%} {dist_str:>17} {successful:>3}/{total}")
     
     print("\n" + "="*60)
 
@@ -247,8 +250,8 @@ def main():
     parser.add_argument(
         '--output-dir',
         type=str,
-        default='./dataset/eval/metrics',
-        help='输出目录 (默认: ./dataset/eval/metrics)'
+        default=None,
+        help='输出目录 (默认: {eval-dir}/metrics)'
     )
     
     parser.add_argument(
@@ -278,6 +281,10 @@ def main():
     )
     
     args = parser.parse_args()
+    
+    # 如果未指定输出目录，则使用 eval-dir/metrics
+    if args.output_dir is None:
+        args.output_dir = str(Path(args.eval_dir) / 'metrics')
     
     # 仅可视化模式
     if args.visualize_only:
