@@ -11,6 +11,7 @@ TASK_CODE=""
 PARALLEL=1
 ROSPORT=11311
 VLAPORT=8000
+VLA_HOST="0.0.0.0"
 CONFIG_FILE="exp_setting.csv"
 START_LINE=""
 END_LINE=""
@@ -31,6 +32,8 @@ show_help() {
     echo "  -p, --parallel N      Number of concurrent episodes per task (default: 1)"
     echo "  --rosport PORT        Starting ROS port (default: 11311)"
     echo "  --vlaport PORT        VLA model bridge port (default: 8000)"
+    echo "  --vlahost HOST        VLA inference server host (default: 0.0.0.0 = local;
+                          remote GPU eval: pass the GPU machine's IP)"
     echo "  -c, --config FILE     CSV configuration file path (default: exp_setting.csv)"
     echo "  --start N             Start line number (CSV data row, excluding header, starting from 1)"
     echo "  --end N               End line number (inclusive)"
@@ -73,6 +76,10 @@ parse_arguments() {
                 ;;
             --vlaport)
                 VLAPORT="$2"
+                shift 2
+                ;;
+            --vlahost)
+                VLA_HOST="$2"
                 shift 2
                 ;;
             -c|--config)
@@ -313,13 +320,18 @@ run_eval_task() {
                     robot_type:=$ROBOT_TYPE \
                     scn_type:=$SCN_TYPE \
                     eval_type:=$EVAL_TYPE \
-                    port:=$VLA_PORT &
+                    port:=$VLA_PORT \
+                    host:=$VLA_HOST &
                 LAUNCH_PID=$!
                 echo "[CMD] Launch file started, PID=$LAUNCH_PID"
                 sleep 15
                 
                 # Continuously publish instruction in background to ensure Bridge receives it
-                rostopic pub -r 1 /task_description std_msgs/String "$INSTRUCTION" &
+                # 先等 ROS master 就绪再发布，避免指令发早了丢失
+                (
+                    until timeout 5 rostopic list >/dev/null 2>&1; do sleep 2; done
+                    exec rostopic pub -r 1 /task_description std_msgs/String "$INSTRUCTION"
+                ) &
                 TOPIC_PID=$!
 
                 # Record start time
@@ -404,6 +416,7 @@ main() {
     fi
     if [ "$MODE" == "eval" ]; then
         echo "VLA port: $VLAPORT"
+        echo "VLA host: $VLA_HOST"
     fi
     if [ -n "$TASK_CODE" ]; then
         echo "Specified task: $TASK_CODE"

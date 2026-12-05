@@ -88,7 +88,7 @@ conda install -c robostack-noetic -c conda-forge \
   ros-noetic-ros-control \
   ros-noetic-perception \
   ros-noetic-moveit
-pip install trimesh fast-simplification pandas matplotlib
+pip install trimesh fast-simplification pandas matplotlib imageio imageio-ffmpeg
 ```
 
 ### 3. Generate Alpha5 Description Files
@@ -213,7 +213,47 @@ For more details, run:
 python tools/dataprocess/data_process.py --help
 ```
 
+> **Note on data formats:** the current collector writes episodes in the `episode-v2` layout (`frames.pkl` stream + `videos/*.mp4`; sonar frames embedded per-frame in `frames.pkl`). Data collected with older versions (per-frame pkl + jpg/png/npy) must first be converted with the tools in `tools/dataprocess/convert_legacy/` (see the README in that directory).
+
 ## 🧪 Evaluation
+
+### Demo Start
+
+After launching the VLA model, open four terminals and execute the following commands respectively:
+
+```sh
+cd /path/to/u0env/
+conda activate ros_env
+cd ros_ws && source devel/setup.bash
+cd ..
+```
+
+#### Step1 Generate Scene
+
+```sh
+rosrun bluerov2_control mapper_setup.py shallow --target_name redcyl --mode eval
+```
+
+#### Step2 Launch Simulation (Evaluation Mode)
+
+```sh
+roslaunch stonefish_bluerov2 bluerov2_eval.launch \
+    data_path:=pick_red_shallow/episode0 \
+    scn_type:=shallow \
+    port:=8000
+```
+
+#### Step3 Launch Camera Visualization (in the other two terminals)
+
+```sh
+rqt_image_view
+```
+
+#### Step4 Send Task Command (in the last terminal)
+
+```sh
+rostopic pub -1 /task_description std_msgs/String "Pick up the red cylinder"
+```
 
 ### Run Evaluation with Automatic Recording
 

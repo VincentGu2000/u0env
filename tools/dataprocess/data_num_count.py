@@ -15,7 +15,6 @@ root/
 """
 
 import os
-import argparse
 import re
 import csv
 root_dir = "./dataset/origin_test"

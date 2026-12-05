@@ -8,45 +8,14 @@ import pandas as pd
 from typing import Dict, List, Optional
 import logging
 
+from .base import BaseTaskMetrics
+
 logger = logging.getLogger(__name__)
 
 
-class TransportingMetrics:
+class TransportingMetrics(BaseTaskMetrics):
     """搬运指标计算"""
-    
-    def __init__(self, data_loader):
-        """
-        初始化搬运指标计算器
-        
-        Args:
-            data_loader: 数据加载器实例
-        """
-        self.data_loader = data_loader
-    
-    def calculate_success_rate(self, results: pd.DataFrame) -> float:
-        """
-        计算成功率
-        
-        Args:
-            results: 包含结果数据的 DataFrame
-            
-        Returns:
-            成功率 (0-1)
-        """
-        if len(results) == 0:
-            return 0.0
-        
-        if 'success' in results.columns:
-            success_count = results['success'].sum()
-            return success_count / len(results)
-        elif 'result' in results.columns:
-            # 兼容旧格式
-            success_count = results['result'].apply(lambda x: 'success' in str(x).lower()).sum()
-            return success_count / len(results)
-        else:
-            logger.warning("结果数据中未找到成功标志字段")
-            return 0.0
-    
+
     def detect_grasp_success(self, data: pd.DataFrame, consecutive_frames: int = 3) -> bool:
         """
         检测是否成功抓取
@@ -213,16 +182,8 @@ class TransportingMetrics:
         episodes = self.data_loader.get_episode_numbers(task_code)
         
         # 获取成功的 episode
-        successful_episodes = []
-        for ep in episodes:
-            ep_result = results[results['episode'] == ep]
-            if len(ep_result) > 0:
-                success = ep_result.iloc[0].get('success', False)
-                if isinstance(success, str):
-                    success = 'success' in success.lower()
-                if success:
-                    successful_episodes.append(ep)
-        
+        successful_episodes = self.get_successful_episodes(results, episodes)
+
         # 计算一阶段抓取成功率
         stage1_grasp_rate = self.calculate_stage1_grasp_rate(task_code, episodes, consecutive_frames)
         

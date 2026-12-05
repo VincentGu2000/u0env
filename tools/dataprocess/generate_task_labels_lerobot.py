@@ -12,20 +12,11 @@ Category rules:
 """
 
 import argparse
-import csv
 import json
 from collections import Counter
 from pathlib import Path
 
-
-def classify_task(instruction: str) -> str:
-    if instruction == "Follow the boat":
-        return "tracking"
-    if instruction == "Pick up the red cylinder and transfer it to the box":
-        return "transfer"
-    if instruction.startswith("Pick up"):
-        return "grasping"
-    return "navigation"
+from labels_common import classify_task, write_labels_csv
 
 
 def main():
@@ -93,16 +84,7 @@ def main():
         rows.append((ep_idx, traj_length, instruction, category))
 
     # 4. Write CSV
-    with open(output_csv, "w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["traj_id", "traj_length", "instruction", "category"])
-        writer.writerows(rows)
-
-    print(f"\nCategory distribution:")
-    for cat, count in sorted(category_counter.items()):
-        print(f"  {cat}: {count}")
-    print(f"\nTotal: {len(rows)} trajectories")
-    print(f"Output saved to: {output_csv}")
+    write_labels_csv(output_csv, rows, "traj_id", category_counter)
 
 
 if __name__ == "__main__":

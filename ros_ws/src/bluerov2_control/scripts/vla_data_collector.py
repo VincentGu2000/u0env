@@ -3,7 +3,10 @@ import rospy
 import threading
 import time
 import os
+import json
 import pickle
+import zlib
+import subprocess
 import cv2
 import shutil
 
@@ -18,6 +21,237 @@ from geometry_msgs.msg import Pose, PoseStamped
 from std_msgs.msg import Float64MultiArray, Int16, String
 from stonefish_ros.msg import DVL, INS
 import copy
+
+from pathlib import Path
+
+
+class _ImageioSink(object):
+    """imageio-ffmpeg 流式 h264/mkv 写入。输入为 BGR 帧，内部转 RGB。"""
+    def __init__(self, path, fps, size, log):
+        import imageio
+        self.path = Path(path)
+        self._w = imageio.get_writer(
+            str(path), fps=fps, codec="libx264", quality=None,
+            macro_block_size=1,
+            ffmpeg_params=["-crf", "18"])
+
+    def append(self, img_bgr):
+        self._w.append_data(np.ascontiguousarray(img_bgr[:, :, ::-1]))
+
+    def close(self):
+        self._w.close()
+
+
+class _Cv2Sink(object):
+    """cv2.VideoWriter 后备后端：优先 avc1(H264)，退化 MJPG（体积≈jpg 序列，仅保住流式与文件数）。"""
+    def __init__(self, path, fps, size, log):
+        for fourcc in ("avc1", "MJPG"):
+            w = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*fourcc),
+                                fps, (size[1], size[0]))
+            if w.isOpened():
+                if fourcc == "MJPG":
+                    log("cv2 无 H264 编码器，%s 退化为 MJPG（体积≈jpg序列）" % path, warn=True)
+                self._w = w
+                self.path = Path(path)
+                return
+            w.release()
+        raise RuntimeError("cv2.VideoWriter 打开失败: %s" % path)
+
+    def append(self, img_bgr):
+        self._w.write(img_bgr)
+
+    def close(self):
+        self._w.release()
+
+
+def _default_sink_cls():
+    """视频后端选择：优先 imageio-ffmpeg（自带 ffmpeg 二进制，h264 有保证），缺则 cv2。"""
+    try:
+        import imageio  # noqa: F401
+        import imageio_ffmpeg  # noqa: F401
+        return _ImageioSink
+    except ImportError:
+        return _Cv2Sink
+
+
+def _find_ffmpeg():
+    exe = shutil.which("ffmpeg")
+    if exe is None:
+        try:
+            import imageio_ffmpeg
+            exe = imageio_ffmpeg.get_ffmpeg_exe()
+        except Exception:
+            exe = None
+    return exe
+
+
+def _remux_to_mp4(mkv_path, log):
+    """mkv 无损 remux 为 mp4（stream copy）。成功删 mkv 返回 mp4 路径；失败保留 mkv 返回 None。"""
+    exe = _find_ffmpeg()
+    if exe is None:
+        log("无 ffmpeg 可用，保留 mkv 原始文件: %s" % mkv_path, warn=True)
+        return None
+    mp4 = mkv_path.with_suffix(".mp4")
+    r = subprocess.run(
+        [exe, "-y", "-loglevel", "error", "-i", str(mkv_path),
+         "-c", "copy", "-movflags", "+faststart", str(mp4)])
+    if r.returncode == 0 and mp4.exists() and mp4.stat().st_size > 0:
+        os.remove(str(mkv_path))
+        return mp4
+    log("remux 失败，保留 mkv: %s" % mkv_path, warn=True)
+    return None
+
+
+class EpisodeWriter(object):
+    """episode-v2 写出器：pkl 追加流 + 三路流式视频 + 声呐堆叠 + 深度逐帧 PNG。
+
+    数据异常（缺帧/分辨率突变）→ add_frame 返回 False，整帧丢弃；
+    基础设施故障（视频后端初始化失败等）→ 抛异常，由调用方终止本 episode。
+    meta.json 只在 finalize 成功后写出，作为 episode 完整性的判据。
+    """
+    CAMERAS = ("left", "right", "hand")
+
+    def __init__(self, root, fps, log=None, sink_cls=None):
+        self.root = Path(root)
+        self.fps = float(fps)
+        self._log = log or (lambda msg, warn=False: print(("[WARN] " if warn else "") + str(msg)))
+        self._sink_cls = sink_cls or _default_sink_cls()
+        self._begun = False
+        self._finalized = False
+
+    def begin(self, instruction):
+        if self._begun and not self._finalized:
+            self.finalize(done=0)
+        (self.root / "videos").mkdir(parents=True, exist_ok=True)
+        (self.root / "images" / "dcam").mkdir(parents=True, exist_ok=True)
+        self._instruction = instruction or ""
+        self._pkl = open(self.root / "frames.pkl", "wb")
+        self._sinks = {}
+        self._sizes = {}
+        self._cams = None
+        self._fls_shape = {}
+        self._frame_idx = 0
+        self._begun = True
+        self._finalized = False
+        self._log("episode-v2 写出器就绪: %s（视频后端 %s）" % (self.root, self._sink_cls.__name__))
+        return self
+
+    def add_frame(self, sample, images, dcam, fls_image, fls_display):
+        """images: {cam: BGR ndarray 或 None}；dcam/fls_*: ndarray 或 None（可缺，不影响保留）。
+        返回 True 表示帧已保留。帧内写入顺序：视频 → dcam png → 声呐压缩 → pkl（pkl 落盘即该帧完整）。"""
+        if not (self._begun and not self._finalized):
+            raise RuntimeError("EpisodeWriter 未 begin 或已 finalize")
+        # 相机集合由首个有效帧决定（dataset_old 等两相机数据无 hand）；left/right 为核心，缺失不建集合
+        if self._cams is None:
+            cams = tuple(c for c in self.CAMERAS if images.get(c) is not None)
+            if not ("left" in cams and "right" in cams):
+                self._log("丢帧 %d: left/right 缺失，无法确定相机集合" % self._frame_idx, warn=True)
+                return False
+            self._cams = cams
+            if len(cams) < len(self.CAMERAS):
+                self._log("相机集合 %s（缺 %s，两相机时代数据）"
+                          % (list(cams), [c for c in self.CAMERAS if c not in cams]))
+        cams = self._cams
+        # 缺帧规则：集合内任一路缺失 → 整帧丢弃（集合外迟到的相机忽略，不扩集合）
+        for cam in cams:
+            if images.get(cam) is None:
+                self._log("丢帧 %d: %s 缺失" % (self._frame_idx, cam), warn=True)
+                return False
+        # 形状守卫 + 惰性建流
+        for cam in cams:
+            img = images[cam]
+            if img.ndim != 3 or img.shape[2] != 3:
+                self._log("丢帧 %d: %s 形状异常 %s" % (self._frame_idx, cam, img.shape), warn=True)
+                return False
+            size = (int(img.shape[0]), int(img.shape[1]))
+            if cam in self._sizes and self._sizes[cam] != size:
+                self._log("丢帧 %d: %s 分辨率突变 %s -> %s"
+                          % (self._frame_idx, cam, self._sizes[cam], size), warn=True)
+                return False
+            if cam not in self._sinks:
+                mkv = self.root / "videos" / ("%s.mkv" % cam)
+                try:
+                    self._sinks[cam] = self._sink_cls(mkv, self.fps, size, self._log)
+                except Exception as e:
+                    self._log("视频后端初始化失败（%s）: %s" % (cam, e), warn=True)
+                    raise
+                self._sizes[cam] = size
+        i = self._frame_idx
+        # 1) 视频帧
+        for cam in cams:
+            self._sinks[cam].append(images[cam])
+        # 2) 深度图：逐帧 PNG，缺失仅本路跳过（uint8 8mm 级量化在 dcam_callback 完成）
+        has_dcam = False
+        if dcam is not None:
+            cv2.imwrite(str(self.root / "images" / "dcam" / ("%d.png" % i)), dcam)
+            has_dcam = True
+        # 3) 声呐：逐帧 zlib 压缩嵌入本帧 pkl 记录（随 4) 的 dump+flush 同步落盘，无收尾批量写）
+        fls_fields = {}
+        for key, arr in (("fls_image", fls_image), ("fls_display", fls_display)):
+            if arr is not None:
+                arr = np.ascontiguousarray(arr)
+                shape = self._fls_shape.get(key)
+                if shape is None:
+                    self._fls_shape[key] = arr.shape
+                elif arr.shape != shape:
+                    self._log("帧 %d: %s 形状突变 %s -> %s，本帧该路按缺失处理"
+                              % (i, key, shape, arr.shape), warn=True)
+                    arr = None
+            if arr is not None:
+                fls_fields[key] = {
+                    "zlib": zlib.compress(arr.tobytes(), 6),
+                    "shape": tuple(arr.shape),
+                    "dtype": arr.dtype.name,
+                }
+        # 4) pkl 引用（相对 episode 根目录）
+        refs = sample.setdefault("observation", {}).setdefault("image", {})
+        for cam, key in (("left", "left_image"), ("right", "right_image"), ("hand", "hand_image")):
+            if cam in cams:
+                refs[key] = {"file": "videos/%s" % cam, "frame": i}
+            else:
+                refs[key] = None  # 本 episode 无此相机（两相机时代数据）
+        refs["dcam"] = ("images/dcam/%d.png" % i) if has_dcam else None
+        for key in ("fls_image", "fls_display"):
+            refs[key] = fls_fields.get(key)
+        sample["frame"] = i
+        pickle.dump(sample, self._pkl)
+        self._pkl.flush()
+        self._frame_idx += 1
+        return True
+
+    def finalize(self, done=0):
+        if not self._begun or self._finalized:
+            return
+        self._finalized = True
+        files = {"frames": "frames.pkl", "dcam_dir": "images/dcam"}
+        video_files = {}
+        for cam, sink in self._sinks.items():
+            try:
+                sink.close()
+            except Exception as e:
+                self._log("关闭 %s 视频失败: %s" % (cam, e), warn=True)
+                continue
+            mkv = self.root / "videos" / ("%s.mkv" % cam)
+            if not mkv.exists():
+                continue
+            mp4 = _remux_to_mp4(mkv, self._log)
+            video_files[cam] = "videos/%s" % (mp4.name if mp4 is not None else mkv.name)
+        if video_files:
+            files["videos"] = video_files
+        try:
+            self._pkl.close()
+        except Exception:
+            pass
+        n = self._frame_idx
+        meta = {
+            "instruction": self._instruction,
+            "frames": n, "fps": self.fps, "done": done,
+            "files": files,
+        }
+        with open(str(self.root / "meta.json"), "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+        self._log("episode 完成: %d 帧 → %s" % (n, self.root))
+
 
 class VLADataCollector:
     def __init__(self):
@@ -40,17 +274,10 @@ class VLADataCollector:
             shutil.rmtree(self.data_path)
         os.makedirs(self.data_path, exist_ok=True)
 
-        self.image_save_dir = os.path.join(self.data_path, "images")
-        self.right_cam_dir = os.path.join(self.image_save_dir, "right")
-        self.left_cam_dir = os.path.join(self.image_save_dir, "left")
-        self.hand_cam_dir = os.path.join(self.image_save_dir, "hand")
-        self.dcam_dir = os.path.join(self.image_save_dir, "dcam")
-        self.fls_dir = os.path.join(self.image_save_dir, "fls_image")
-        os.makedirs(self.right_cam_dir, exist_ok=True)
-        os.makedirs(self.left_cam_dir, exist_ok=True)
-        os.makedirs(self.hand_cam_dir, exist_ok=True)
-        os.makedirs(self.dcam_dir, exist_ok=True)
-        os.makedirs(self.fls_dir, exist_ok=True)
+        # episode-v2 写出器（目录布局在其 begin/finalize 内维护）
+        self.writer = EpisodeWriter(self.data_path, fps=self.sample_rate, log=self._writer_log)
+        self._save_lock = threading.Lock()
+        rospy.on_shutdown(self._on_shutdown)
 
         # 数据缓存
         self.latest_data = {
@@ -142,10 +369,6 @@ class VLADataCollector:
         # 用于通知 planner 数据采集器已就绪
         self.ready_publisher = rospy.Publisher("/data_collector_ready", String, queue_size=1)
 
-        self.collecting = False
-        self.output_data = []
-        self.frame_count = None
-
         # 数据就绪检查配置
         self.required_images = ['left_image', 'right_image', 'hand_image']  # 必须的图像
         self.required_states = ['odom', 'imu', 'dvl']  # 必须的状态数据
@@ -153,6 +376,19 @@ class VLADataCollector:
         # 控制台输入指令
         # self.listen_thread = threading.Thread(target=self.listen_instruction)
         # self.listen_thread.start()
+
+        self.collecting = False
+
+    def _writer_log(self, msg, warn=False):
+        (rospy.logwarn if warn else rospy.loginfo)("[writer] %s" % msg)
+
+    def _on_shutdown(self):
+        """任意退出路径（exit 指令、Ctrl-C、异常）下尽力收尾：finalize 幂等，未 begin 时为空操作。"""
+        self.collecting = False
+        try:
+            self.writer.finalize(done=self.latest_data.get('done', 0) or 0)
+        except Exception as e:
+            rospy.logerr("[writer] 收尾失败: %s" % e)
 
     def check_data_ready(self):
         """检查所有必要数据是否已就绪"""
@@ -218,77 +454,44 @@ class VLADataCollector:
             rospy.logerr("数据就绪超时，取消采集")
             return
 
-        self.frame_count = 0
         self.collecting = True
-        self.output_data = []
+        self.writer.begin(self.latest_data.get('instruction', ''))
         rospy.loginfo("开始采集数据。")
 
         # 通知 planner 数据采集器已就绪，可以启动状态机
         self.ready_publisher.publish("start")
 
         rate = rospy.Rate(self.sample_rate)
-        while not rospy.is_shutdown() and self.collecting:
-            self.save_sample()
-            rate.sleep()
+        try:
+            while not rospy.is_shutdown() and self.collecting:
+                self.save_sample()
+                rate.sleep()
+        finally:
+            # 正常/中断路径统一收尾；崩溃（进程死亡）时无 meta.json，读取端以此判定不完整
+            try:
+                self.writer.finalize(done=self.latest_data.get('done', 0) or 0)
+            except Exception as e:
+                rospy.logerr("[writer] finalize 失败: %s" % e)
 
     def save_sample(self):
-        frame_count = self.frame_count
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         self.latest_data['timestamp'] = timestamp
 
-        # 保存图像为文件，并记录路径
-        left_path = None
-        right_path = None
-        hand_path = None
-        dcam_path = None
-        fls_image_path = None
-        fls_display_path = None
-
-        # 图像保存
-        left_img = self.image_cache['left_image']
-        if left_img is not None:
-            left_path = os.path.join(self.left_cam_dir, f"{frame_count}.jpg")
-            cv2.imwrite(left_path, left_img)
-        right_img = self.image_cache['right_image']
-        if right_img is not None:
-            right_path = os.path.join(self.right_cam_dir, f"{frame_count}.jpg")
-            cv2.imwrite(right_path, right_img)
-        hand_img = self.image_cache['hand_image']
-        if hand_img is not None:
-            hand_path = os.path.join(self.hand_cam_dir, f"{frame_count}.jpg")
-            cv2.imwrite(hand_path, hand_img)
-        dcam = self.image_cache['dcam']
-        if dcam is not None:
-            dcam_path = os.path.join(self.dcam_dir, f"{frame_count}.png")
-            cv2.imwrite(dcam_path, dcam)
-        fls_img = self.image_cache['fls_image']
-        if fls_img is not None:
-            fls_image_path = os.path.join(self.fls_dir, f"{frame_count}.npy")
-            np.save(fls_image_path, fls_img)
-        fls_disp = self.image_cache['fls_display']
-        if fls_disp is not None:
-            fls_display_path = os.path.join(self.fls_dir, f"{frame_count}.npy")
-            np.save(fls_display_path, fls_disp)
-
-        # 拷贝数据并补充路径信息
+        # 拷贝数据；图像引用（视频/深度/声呐）由写出器按帧号回填
         sample = copy.deepcopy(self.latest_data)
-        def rel(p):  # 转换为相对路径
-            return os.path.relpath(p, self.image_save_dir) if p is not None else None
-        sample['observation']['image']['left_image'] = rel(left_path if left_img is not None else None)
-        sample['observation']['image']['right_image'] = rel(right_path if right_img is not None else None)
-        sample['observation']['image']['hand_image'] = rel(hand_path if hand_img is not None else None)
-        sample['observation']['image']['dcam'] = rel(dcam_path if dcam is not None else None)
-        sample['observation']['image']['fls_image'] = rel(fls_image_path if fls_img is not None else None)
-        sample['observation']['image']['fls_display'] = rel(fls_display_path if fls_disp is not None else None)
-
-        self.output_data.append(sample)
-        # print(f"[{timestamp}] 采样完成。")
-
-        # 保存为pkl（可选：每个样本单独保存或最后统一保存）
-        pkl_path = os.path.join(self.data_path, f"{frame_count}.pkl")
-        with open(pkl_path, 'wb') as f:
-            pickle.dump(sample, f)
-        self.frame_count += 1
+        with self._save_lock:
+            try:
+                self.writer.add_frame(
+                    sample,
+                    images={cam: self.image_cache['%s_image' % cam] for cam in EpisodeWriter.CAMERAS},
+                    dcam=self.image_cache.get('dcam'),
+                    fls_image=self.image_cache.get('fls_image'),
+                    fls_display=self.image_cache.get('fls_display'),
+                )
+            except Exception as e:
+                # 基础设施故障（区别于缺帧丢弃）：终止本 episode，避免产出错位数据
+                rospy.logerr("[writer] 写出异常，停止本 episode 采集: %s" % e)
+                self.collecting = False
 
     def to_serializable(self, obj):
         """递归转换ROS消息/复杂对象为可序列化的基本类型"""
@@ -354,7 +557,12 @@ class VLADataCollector:
                 depth_img = depth_img.astype(np.uint16)
             else:
                 rospy.logwarn(f"dcam_callback 不支持的编码格式: {msg.encoding}")
-            self.image_cache['dcam'] = depth_img
+                return
+            # 8 位量化（与 tools/dataprocess/requant_dcam_8bit.py 同一映射）：
+            #   v8 = min(255, (d_mm + 4) // 8)，量程 0-2.048m、每级 8mm、四舍五入；
+            #   恢复 d = v8 * 8 mm，255 即 ≥2.04m 饱和。PNG dtype 自描述，读取端按 dtype 分派。
+            self.image_cache['dcam'] = np.minimum(
+                (depth_img.astype(np.uint32) + 4) // 8, 255).astype(np.uint8)
         except Exception as e:
             rospy.logwarn(f"dcam_callback 转换失败: {e}")
 

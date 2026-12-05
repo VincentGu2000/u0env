@@ -8,45 +8,14 @@ import pandas as pd
 from typing import Dict, List
 import logging
 
+from .base import BaseTaskMetrics
+
 logger = logging.getLogger(__name__)
 
 
-class TrackingMetrics:
+class TrackingMetrics(BaseTaskMetrics):
     """跟踪指标计算"""
-    
-    def __init__(self, data_loader):
-        """
-        初始化跟踪指标计算器
-        
-        Args:
-            data_loader: 数据加载器实例
-        """
-        self.data_loader = data_loader
-    
-    def calculate_success_rate(self, results: pd.DataFrame) -> float:
-        """
-        计算成功率
-        
-        Args:
-            results: 包含结果数据的 DataFrame
-            
-        Returns:
-            成功率 (0-1)
-        """
-        if len(results) == 0:
-            return 0.0
-        
-        if 'success' in results.columns:
-            success_count = results['success'].sum()
-            return success_count / len(results)
-        elif 'result' in results.columns:
-            # 兼容旧格式
-            success_count = results['result'].apply(lambda x: 'success' in str(x).lower()).sum()
-            return success_count / len(results)
-        else:
-            logger.warning("结果数据中未找到成功标志字段")
-            return 0.0
-    
+
     def calculate_avg_tracking_distance(self, task_code: str,
                                          successful_episodes: List[int]) -> Dict:
         """
@@ -121,16 +90,8 @@ class TrackingMetrics:
         episodes = self.data_loader.get_episode_numbers(task_code)
         
         # 获取成功的 episode
-        successful_episodes = []
-        for ep in episodes:
-            ep_result = results[results['episode'] == ep]
-            if len(ep_result) > 0:
-                success = ep_result.iloc[0].get('success', False)
-                if isinstance(success, str):
-                    success = 'success' in success.lower()
-                if success:
-                    successful_episodes.append(ep)
-        
+        successful_episodes = self.get_successful_episodes(results, episodes)
+
         # 计算成功情况下的平均跟踪距离
         avg_tracking_distance = self.calculate_avg_tracking_distance(
             task_code, successful_episodes

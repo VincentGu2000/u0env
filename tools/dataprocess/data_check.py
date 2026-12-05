@@ -4,7 +4,6 @@
 
 import os
 import pickle
-import argparse
 
 root_dir = "./dataset/cleaned"
 

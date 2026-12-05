@@ -1,5 +1,9 @@
 """
-Convert *.pkl episodes to LeRobot v2.1 dataset format with video support.
+Convert episode-v2 data to LeRobot v2.1 dataset format with video support.
+
+Input is episode-v2 only: frames.pkl (pickle stream) + videos/<cam>.mp4 + meta.json.
+Incomplete episodes (missing meta.json/frames.pkl) are skipped; there is no
+legacy-layout fallback. Convert old data first with tools/dataprocess/convert_legacy.
 
 Usage:
     python data_process.py --src /path/to/source --dst /path/to/destination
@@ -7,7 +11,7 @@ Usage:
     python data_process.py --help
 """
 import argparse
-import pickle
+import json
 from pathlib import Path
 from typing import Dict, Any
 
@@ -15,6 +19,8 @@ import cv2
 import numpy as np
 from tqdm import tqdm
 from lerobot.common.datasets.lerobot_dataset import LeRobotDataset
+
+from episode_io import load_frames_pkl, open_episode_video
 # Constants
 DEFAULT_IMAGE_SIZE = (320, 240)  # (width, height)
 DEFAULT_FPS = 10
@@ -47,14 +53,6 @@ FEATURES = {
         "names": ["target_pos"]
     },
 }
-
-def load_pickle_data(pkl_path: Path) -> Dict[str, Any]:
-    """Load and return data from a pickle file."""
-    try:
-        with pkl_path.open("rb") as f:
-            return pickle.load(f)
-    except Exception as e:
-        raise RuntimeError(f"Failed to load {pkl_path}: {e}")
 
 def process_image(rgb_image: np.ndarray, target_size: tuple = DEFAULT_IMAGE_SIZE) -> np.ndarray:
     """Process and resize RGB image to target dimensions."""
@@ -95,26 +93,13 @@ def world_to_local(target_pos, target_ori, local_pos, local_ori):
 
     return np.concatenate([local_delta_pos, rpy])
 
-def extract_frame_u0(data: Dict[str, Any], episode_dir, pkl_path) -> Dict[str, Any]:
-    """Extract and process frame data from pickle data (dual camera support)."""
-    # Use pkl filename as image name
-    img_name = pkl_path.stem + ".jpg"
-    
+
+def extract_frame_u0(data: Dict[str, Any], ego_bgr: np.ndarray, wrist_bgr: np.ndarray) -> Dict[str, Any]:
+    """Extract and process frame data (dual camera support). Images are passed as BGR arrays."""
     # Main view image (right/ -> ego)
-    ego_img_path = episode_dir / "images" / "right" / img_name
-    ego_image = cv2.imread(str(ego_img_path))
-    if ego_image is None:
-        raise FileNotFoundError(f"Main view image not found: {ego_img_path}")
-    ego_image = cv2.cvtColor(ego_image, cv2.COLOR_BGR2RGB)
-    ego_cam = process_image(ego_image)
-    
+    ego_cam = process_image(cv2.cvtColor(ego_bgr, cv2.COLOR_BGR2RGB))
     # End-effector view image (hand/ -> wrist)
-    wrist_img_path = episode_dir / "images" / "hand" / img_name
-    wrist_image = cv2.imread(str(wrist_img_path))
-    if wrist_image is None:
-        raise FileNotFoundError(f"Wrist view image not found: {wrist_img_path}")
-    wrist_image = cv2.cvtColor(wrist_image, cv2.COLOR_BGR2RGB)
-    wrist_cam = process_image(wrist_image)
+    wrist_cam = process_image(cv2.cvtColor(wrist_bgr, cv2.COLOR_BGR2RGB))
     
     # Extract robot state data
     pressure = data['observation']['state']['pressure']['fluid_pressure'] / 10000
@@ -160,30 +145,64 @@ def extract_frame_u0(data: Dict[str, Any], episode_dir, pkl_path) -> Dict[str, A
         "target_pos": target_pos,
     }
 
-def process_episode(episode_dir: Path, dataset: LeRobotDataset) -> bool:
-    """Process a single episode directory and add frames to dataset."""
-    if not episode_dir.is_dir():
+def process_episode_v2(episode_dir: Path, dataset: LeRobotDataset) -> bool:
+    """Process an episode-v2 directory.
+
+    Alignment invariant (see vla_data_collector.py header): the i-th record of
+    frames.pkl equals the i-th frame of every video stream."""
+    meta = json.loads((episode_dir / "meta.json").read_text(encoding="utf-8"))
+    instruction = meta.get("instruction", "") or ""
+    frames = load_frames_pkl(episode_dir / "frames.pkl")
+    if not frames:
+        print(f"[WARNING] Empty frames.pkl in {episode_dir}")
         return False
-    
-    # Get sorted pickle files
-    pkl_files = sorted(episode_dir.glob("*.pkl"), key=lambda p: int(p.stem))
-    if not pkl_files:
-        print(f"[WARNING] No pickle files found in {episode_dir}")
+    n_declared = int(meta.get("frames", 0) or 0)
+    if n_declared and n_declared != len(frames):
+        print(f"[WARNING] {episode_dir}: meta frames {n_declared} != pkl frames {len(frames)}, trusting pkl")
+
+    ego_cap = open_episode_video(episode_dir, "right")
+    wrist_cap = open_episode_video(episode_dir, "hand")
+    if ego_cap is None or wrist_cap is None:
+        print(f"[ERROR] {episode_dir}: missing right/hand video (two-camera data has no hand cam)")
         return False
-    
-    # Process each frame
-    for pkl_path in tqdm(pkl_files, desc=f"Processing {episode_dir.name}", leave=False):
-        try:
-            data = load_pickle_data(pkl_path)
-            frame = extract_frame_u0(data,episode_dir,pkl_path)
-            dataset.add_frame(frame,data['instruction'])
-        except Exception as e:
-            print(f"[ERROR] Failed to process {pkl_path}: {e}")
-            continue
-    
-    # Save episode
+
+    added = 0
+    try:
+        for i, data in enumerate(tqdm(frames, desc=f"Processing {episode_dir.name}", leave=False)):
+            ok_e, ego_bgr = ego_cap.read()
+            ok_w, wrist_bgr = wrist_cap.read()
+            if not (ok_e and ok_w):
+                print(f"[WARNING] {episode_dir}: video exhausted at frame {i}, keeping first {added} frames")
+                break
+            try:
+                frame = extract_frame_u0(data, ego_bgr, wrist_bgr)
+                dataset.add_frame(frame, data.get("instruction") or instruction)
+                added += 1
+            except Exception as e:
+                print(f"[ERROR] Failed to process frame {i} of {episode_dir}: {e}")
+                continue
+    finally:
+        ego_cap.release()
+        wrist_cap.release()
+
+    if added == 0:
+        return False
     dataset.save_episode()
     return True
+
+
+def process_episode(episode_dir: Path, dataset: LeRobotDataset) -> bool:
+    """Process a single episode-v2 directory and add frames to dataset.
+
+    An episode is valid only with the completeness marker and the frame stream;
+    anything else is treated as an incomplete/foreign directory and skipped."""
+    if not episode_dir.is_dir():
+        return False
+
+    if not ((episode_dir / "meta.json").exists() and (episode_dir / "frames.pkl").exists()):
+        print(f"[WARNING] {episode_dir}: missing meta.json/frames.pkl, not episode-v2, skipped")
+        return False
+    return process_episode_v2(episode_dir, dataset)
 
 
 def main(
@@ -243,7 +262,7 @@ if __name__ == "__main__":
     DEFAULT_DST = "./dataset/lerobot"
     
     parser = argparse.ArgumentParser(
-        description="Convert *.pkl episodes to LeRobot v2.1 dataset format with video support.",
+        description="Convert episode-v2 episodes to LeRobot v2.1 dataset format with video support.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:

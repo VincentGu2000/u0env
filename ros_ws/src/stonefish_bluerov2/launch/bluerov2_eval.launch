@@ -7,6 +7,9 @@
     <arg name="scn_type" default="shallowfixed"/>
     <arg name="eval_type" default="eval_grasping"/>
     <arg name="port" default="8000"/>
+    <!-- VLA 推理服务地址：本地默认 0.0.0.0（与 bridge 内部默认一致）；
+         远程 GPU 评测时传 host:=<GPU机IP> -->
+    <arg name="host" default="0.0.0.0"/>
     <!-- 启动仿真 -->
     <include file="$(find stonefish_ros)/launch/simulator.launch">
         <arg name="simulation_data" value="$(find stonefish_bluerov2)/data/" />
@@ -42,6 +45,7 @@
 
     <!-- 启动 gr00t 桥接节点 -->
     <node pkg="bluerov2_control" type="ros_gr00t_bridge.py" name="ros_gr00t_bridge" output="screen" >
+        <param name="host" value="$(arg host)" />
         <param name="port" value="$(arg port)" />
     </node>
     <!-- 启动数据采集 -->
